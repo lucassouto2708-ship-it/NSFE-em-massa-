@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Trava de segurança: o navegador bloqueia qualquer envio de dados para a internet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Painel de notas fiscais</title>
+<script id="tema">try{const t=localStorage.getItem("painel_tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+/* Folha única: todo o painel é um documento de campos contíguos.
+   Dois pesos de régua: --rule separa quadros, --line separa campos. */
+:root{
+  color-scheme:light dark;
+  --desk:light-dark(#e9ecef,#1a1b1d);--paper:light-dark(#fff,#26282b);--tint:light-dark(#f1f3f6,#303338);--press:light-dark(#e4e8ed,#3e4248);
+  --ink:light-dark(#1b232e,#e6e9ec);--soft:light-dark(#525d6b,#b0b9c2);
+  --rule:light-dark(#8792a0,#7b828a);--line:light-dark(#d5dae0,#484c52);
+  --blue:light-dark(#1e4e8c,#8fb6e8);--blue-soft:light-dark(#e8f0fa,#2b3b54);
+  --seal:light-dark(#1e4e8c,#3c6fb0);--seal-hover:light-dark(#173e70,#3f72b5);
+  --bar:light-dark(#4c78ad,#6a93c6);
+  --error:light-dark(#a82c20,#f2a094);--error-soft:light-dark(#fbeeec,#3b2523);
+  --warn:light-dark(#b7791f,#d9a24a);--warn-soft:light-dark(#fdf6e7,#362d1b);
+  --row:30px;--strip:36px;--pad:12px;
+  --u:minmax(0,4fr) minmax(0,4fr) minmax(0,4fr) minmax(0,4fr) minmax(0,6fr);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,"Liberation Sans",Helvetica,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}
+h2{font-size:15px;font-weight:700;line-height:20px}
+.soft{color:var(--soft);font-size:13px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;border-radius:0;padding:0 var(--pad)}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+::placeholder{color:var(--soft);opacity:1}
+::selection{background:light-dark(#c9dcf5,#3a5a88)}
+
+/* ---------- Folha ---------- */
+.sheet{width:min(100% - 48px,1760px);margin:16px auto 32px;background:var(--paper);border:1px solid var(--rule)}
+.sheet:has(>#app[hidden]){max-width:920px;margin-top:12vh}
+
+
+/* ---------- Título de quadro (comum) ---------- */
+.head{display:flex;justify-content:space-between;align-items:center;min-height:var(--strip);background:var(--tint);border-bottom:1px solid var(--line);padding-inline:var(--pad);gap:0 16px}
+.head small,.head>.soft{font-size:13px;line-height:18px;color:var(--soft);text-align:right}
+.head>.soft{white-space:nowrap;flex:none}
+.head button{align-self:stretch;margin-right:calc(var(--pad)*-1);border-left:1px solid var(--line);padding-inline:16px;color:var(--blue);font-weight:700;font-size:13px}
+.head button:hover{background:var(--press)}
+button:active:not(:disabled){background:var(--press)}
+.corpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));reading-flow:grid-order}
+.corpo>*{grid-column:1/-1}.grid{display:contents}
+.iss{order:-3}.check{order:-2}.sel{order:-1}.bars{order:0}.tablebox{order:1}
+@media(max-width:899px){.corpo{grid-template-columns:minmax(0,1fr)}}
+/* quadros principais: ISS, notas filtradas e lista */
+.iss .head,.sel .head,.tablebox .head{--strip:40px}.iss h2,.sel h2,.tablebox h2{font-size:17px;line-height:22px}
+@media(max-width:899px){.sheet{width:calc(100% - 24px);margin-top:12px}}
+@media(max-width:700px){.sheet{width:100%;margin:0;border-inline:0}}
+@media(pointer:coarse){:root{--row:44px;--strip:44px}}
+/* ---------- Cabeçalho ---------- */
+header{display:flex;align-items:stretch;min-height:52px}
+.ident{flex:1;align-self:center;padding:5px var(--pad)}
+h1{font-size:20px;font-weight:700;line-height:24px;letter-spacing:-.01em}
+#file{font-size:13px;line-height:17px;color:var(--soft);overflow-wrap:anywhere}
+.acts{display:flex;flex:none}
+.acts button{border-left:1px solid var(--line);padding-inline:16px}
+#swap:hover,#print:hover{background:var(--tint)}
+#swap:active,#print:active{background:var(--press)}
+
+/* Claro | Escuro: o lado cheio é o modo em uso */
+#theme,#theme:active{display:grid;place-items:center;background:none;padding-inline:var(--pad)}
+.sw{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule)}
+.op{display:flex;align-items:center;justify-content:center;gap:6px;height:30px;padding-inline:10px 12px;font-size:14px;line-height:20px;white-space:nowrap;color:var(--soft)}
+.op svg{flex:none}
+#theme[aria-pressed=false] .lt,#theme[aria-pressed=true] .dk{background:var(--seal);color:#fff}
+#theme:hover .sw{border-color:var(--ink)}
+#theme[aria-pressed=false]:hover .dk,#theme[aria-pressed=true]:hover .lt{background:var(--tint);color:var(--ink)}
+#theme[aria-pressed=false]:active .dk,#theme[aria-pressed=true]:active .lt{background:var(--press)}
+
+@media(max-width:899px){
+  header{flex-direction:column}
+  .ident{align-self:stretch}
+  .acts{border-top:1px solid var(--line)}
+  .acts button{min-height:44px;padding-inline:var(--pad)}
+  #swap,#print{flex:1 1 auto}
+  .acts button:first-child,#swap[hidden]~#theme{border-left:0}
+}
+/* celular: os três numa linha só; na abertura, o alternador ocupa a largura toda */
+@media(max-width:560px){
+  .acts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) max-content}
+  #swap,#print{font-size:13px;line-height:17px;padding-inline:8px}
+  #swap[hidden]~#theme{grid-column:1/-1}
+  #swap[hidden]~#theme .sw{width:100%}
+  .op{gap:5px;padding-inline:8px 9px}
+}
+@media(max-width:340px){.op svg{display:none}}
+@media(pointer:coarse){#theme{padding-block:5px}.op{height:44px}}
+@media(forced-colors:active){#theme[aria-pressed=false] .lt,#theme[aria-pressed=true] .dk{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+/* ---------- Abertura do arquivo ---------- */
+.sheet:has(>#app[hidden]){max-width:1160px;margin-top:max(24px,40vh - 210px)}
+#start{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule)}
+
+/* Área de soltar: a mensagem ocupa a sobra de baixo, então nada muda de lugar quando ela aparece */
+#drop{display:grid;grid-template-rows:1fr auto minmax(max-content,1fr);min-height:clamp(372px,40vh,432px);margin:var(--pad);padding:15px;border:1px dashed var(--rule)}
+.pedido{grid-row:2;padding-inline:16px}
+.pedido h2{font-size:24px;line-height:32px;letter-spacing:-.01em}
+.pedido p{margin-top:4px;color:var(--soft);line-height:20px;text-wrap:pretty}.pedido p b{color:var(--ink)}
+.p-toque,.p-agora,#drop.on :is(.p-solte,.p-toque){display:none}
+#drop.on .p-agora{display:inline}
+#drop.on{border:1px solid var(--blue);outline:2px solid var(--blue);outline-offset:-2px;background:var(--blue-soft)}
+#drop.on *{pointer-events:none}
+
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.go button{min-height:40px;padding-inline:20px;border:1px solid var(--rule);background:var(--paper)}
+.go button:hover{border-color:var(--blue);background:var(--blue-soft)}
+.go button:active{background:var(--press)}
+.go .main{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:700}
+.go .main:is(:hover,:active){background:var(--seal-hover);border-color:var(--seal-hover)}
+.go :focus-visible{outline-offset:2px}
+
+#msg{grid-row:3;align-self:end;position:relative;margin-top:16px;padding:7px 15px;border:1px solid var(--error);background:var(--error-soft);line-height:20px;overflow-wrap:anywhere}
+#msg:empty{display:none}
+#msg:not(.busy)::before{content:"O arquivo não foi aberto";display:block;color:var(--error);font-weight:700}
+#msg.busy{overflow:hidden;border-color:var(--rule);background:var(--tint)}
+#msg.busy::after{content:"";position:absolute;left:0;bottom:0;width:30%;height:2px;background:var(--bar);animation:lendo 1.4s linear infinite}
+@keyframes lendo{from{transform:translateX(-100%)}to{transform:translateX(334%)}}
+@media(prefers-reduced-motion:reduce){#msg.busy::after{animation:none;width:100%}}
+
+/* O que abre, o que não abre e o que fazer */
+.aceitos{display:flex;flex-direction:column;border-left:1px solid var(--rule)}
+.aceitos dl{flex:1;display:grid}
+.aceitos dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:baseline;gap:2px 16px;padding:7px var(--pad);line-height:20px}
+.aceitos dl>div+div{border-top:1px solid var(--line)}
+.aceitos dt{font-weight:700}
+.aceitos dd:last-child{grid-column:1/-1;color:var(--soft);text-wrap:pretty}
+.aceitos .nao{color:var(--error)}
+
+@media(pointer:coarse){.go button{min-height:44px}.p-solte{display:none}.p-toque{display:inline}}
+@media(max-width:1199px){#drop{min-height:412px}}
+@media(max-width:999px){
+  .sheet:has(>#app[hidden]){max-width:720px;margin-top:12px}
+  #start{grid-template-columns:minmax(0,1fr)}
+  #drop{min-height:344px}
+  .aceitos{border-left:0;border-top:1px solid var(--rule)}
+}
+@media(max-width:700px){
+  .sheet:has(>#app[hidden]){margin-top:0;border-top:0}
+  #drop{min-height:0;grid-template-rows:auto auto auto;padding:19px 11px}
+  .pedido{padding:0}.pedido h2{font-size:22px;line-height:28px}
+  .go button{flex:1 1 100%}
+  #msg{margin-top:16px;padding-inline:11px}
+}
+/* ---------- Filtros: a célula inteira é o controle ----------
+   --fh é a altura do bloco de campos: com pouca altura de tela ele rola para fora
+   e só a linha "Filtrando por" fica presa no topo. */
+.consulta{--fl:52px;--fh:calc(var(--fl) + 2px);position:relative;z-index:5;margin-bottom:-1px;background:var(--paper)}
+.filters{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1.93fr) minmax(0,2.07fr) minmax(0,4fr) minmax(0,4fr) minmax(0,6fr);border-block:1px solid var(--rule)}
+.filters>*+*{border-left:1px solid var(--line)}
+.filters label{position:relative;display:block}
+.filters label>span{position:absolute;z-index:1;left:var(--pad);top:7px;font-size:12px;line-height:16px;color:var(--soft);pointer-events:none}
+.filters select,.filters input,#clear{height:var(--fl);line-height:20px;padding-block:24px 8px}
+.filters select,.filters input{display:block;width:100%;margin:0;border:0;border-radius:0;padding-left:var(--pad);background:var(--paper);appearance:none}
+.filters select{padding-right:19px;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.filters input{padding:23px 8px 9px var(--pad);text-overflow:ellipsis}
+.filters input:placeholder-shown::-webkit-search-cancel-button{display:none}
+.filters ::-webkit-search-cancel-button{cursor:pointer}
+.filters label:has(select)::after{content:"";position:absolute;right:8px;bottom:15px;width:8px;height:5px;background:var(--soft);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+.filters select:hover,.filters input:hover{background:var(--tint)}
+.filters option{background:var(--paper);color:var(--ink);font-weight:400}
+.f7{display:flex}.f7 label{flex:1}
+
+/* Em uso: fundo, traço no pé, valor em negrito. "Mês por" e "Gráficos por" não filtram, então não acendem. */
+.filters :is(#fView,#fSit,#fPer):has(option:not(:first-child):checked),.filters input:not(:placeholder-shown){background:var(--blue-soft);box-shadow:inset 0 -2px var(--blue);color:var(--blue);font-weight:700}
+.filters :is(#fView,#fSit,#fPer):has(option:not(:first-child):checked):hover,.filters input:not(:placeholder-shown):hover{background:color-mix(in srgb,var(--blue-soft),var(--blue) 9%)}
+.filters label:has(:is(#fView,#fSit,#fPer) option:not(:first-child):checked)::after{background:var(--blue)}
+
+/* Apagado enquanto não há nada para limpar */
+#clear{flex:none;min-width:116px;border-left:1px solid var(--line);font-size:13px;color:var(--soft)}
+.consulta:has(:is(#fView,#fSit,#fPer) option:not(:first-child):checked,#fText:not(:placeholder-shown),#chips button) #clear{color:var(--blue);font-weight:700}
+#clear:hover{background:var(--tint)}#clear:active{background:var(--press)}
+
+/* Linha do período: os meses de início e fim, ou o aviso de notas antigas fora da conta */
+.periodo{display:flex;align-items:center;gap:var(--pad);height:40px;padding-inline:var(--pad);background:var(--paper);border-bottom:1px solid var(--rule);font-size:13px;color:var(--soft)}
+.consulta:has(.periodo:not([hidden])){--extra:40px}
+#perDatas{display:flex;align-items:center;gap:8px}
+#perDatas select{height:28px;min-width:92px;padding:0 6px;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);cursor:pointer}
+#perDatas select:has(option:not(:first-child):checked){border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#perDatas option{background:var(--paper);color:var(--ink);font-weight:400}
+#perDatas :focus-visible{outline-offset:1px}
+.filters:has(+.periodo:not([hidden])),.periodo:has(+.applied #chips button){border-bottom-color:var(--line)}
+@media(pointer:coarse){.periodo{height:56px}.consulta:has(.periodo:not([hidden])){--extra:56px}#perDatas select{height:44px;min-width:104px;font-size:16px}}
+/* Escolhas feitas nos rankings e na conferência */
+.applied{display:flex;align-items:baseline;gap:var(--pad);padding:6px var(--pad);background:var(--paper);border-bottom:1px solid var(--rule)}
+.applied:has(#chips:empty){display:none}
+.filters:has(+.periodo[hidden]+.applied #chips button){border-bottom-color:var(--line)}
+.applied>span{flex:none;font-size:12px;line-height:16px;color:var(--soft)}
+#chips{display:flex;flex-wrap:wrap;gap:6px}
+#chips button{min-height:26px;max-width:100%;padding:3px 9px;font-size:13px;line-height:18px;text-align:left;overflow-wrap:anywhere;border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#chips button:hover{background:color-mix(in srgb,var(--blue-soft),var(--blue) 14%)}
+#chips button:active{background:var(--press)}
+/* O painel rola até #chips ao clicar num ranking: esta margem leva sempre ao início da página,
+   onde estão a etiqueta e os números já filtrados, com a barra presa ou não. */
+#chips{scroll-margin:200000px 0 0 120px}
+
+#warn{padding:10px var(--pad);background:var(--warn-soft);border-top:1px solid var(--rule);line-height:20px}
+
+@media(max-width:1339px){.filters{grid-template-columns:minmax(0,2.36fr) minmax(0,1.17fr) minmax(0,1.24fr) minmax(0,1.8fr) minmax(0,1.76fr) minmax(0,3.67fr)}}
+@media(max-width:1239px){
+  .consulta{--fh:calc(2*var(--fl) + 3px)}
+  .filters{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .f1,.f4,.f6{grid-column:span 4}.f2,.f3{grid-column:span 2}.f7{grid-column:span 8}
+  .f6,.f7{border-top:1px solid var(--line)}.filters>.f6{border-left:0}
+}
+@media(max-width:700px){
+  .consulta{--fh:calc(4*var(--fl) + 5px)}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters>:nth-child(n){grid-column:auto;border-left:0;border-top:1px solid var(--line)}
+  .filters>:is(.f1,.f7){grid-column:1/-1}.filters>.f1{border-top:0}
+  .filters>:is(.f3,.f6){border-left:1px solid var(--line)}
+}
+@media(pointer:coarse){
+  .consulta{--fl:56px}
+  .filters select,.filters input{font-size:16px;padding-block:26px 8px}.filters input{padding-block:25px 9px}#clear{padding-block:26px 8px}
+  .filters label:has(select)::after{bottom:16px}
+  #chips button{min-height:44px}
+}
+
+/* Presa no topo: tudo quando cabe (uma linha, ou duas em tela alta); senão, só a etiqueta */
+@media screen{
+  .consulta{position:sticky;top:0}
+  .corpo :is(button,[tabindex]):not(#list *){scroll-margin-top:var(--barra,0px)}
+}
+@media screen and (max-width:899px),screen and (max-width:1239px) and (max-height:679px),screen and (max-height:559px){
+  .consulta{top:calc(-1*(var(--fh) + var(--extra,0px)))}
+  /* numa linha só, que corre de lado, para nunca tomar a tela */
+  .applied{overflow-x:auto;scrollbar-width:none}
+  #chips{flex-wrap:nowrap;flex:none}#chips button{flex:none;max-width:none;white-space:nowrap}
+}
+/* ---------- ISS: total = emitidas aqui + de fora; o retido fica fora da conta ----------
+   As bases em % repetem a grade --u (8/4/4/6). min-width:max-content impede que um valor
+   de bilhões quebre no meio: quando não cabe, o campo inteiro desce para a linha seguinte. */
+.iss{border-top:1px solid var(--rule)}.consulta+*+.iss,.consulta+.iss{border-top:0}
+.iss .head{padding-block:5px}
+.iss .head h2{overflow-wrap:anywhere}.iss .head small{flex:0 1 auto;text-wrap:balance}
+.cells{display:flex;flex-wrap:wrap}
+#hV{flex:8 1 36%;min-width:max-content;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--blue-soft);color:var(--blue);padding:8px var(--pad);font-size:34px;line-height:42px;letter-spacing:-.015em;white-space:nowrap}
+#hD{flex:14 1 63%;margin-top:-1px;display:flex;flex-wrap:wrap;clip-path:inset(1px 0 0 1px)}
+/* cada campo desenha a própria régua à esquerda e em cima; as da borda ficam cortadas pelo clip-path */
+#hD div{flex:4 1 28%;min-width:max-content;position:relative;border:solid var(--line);border-width:1px 0 0 1px;padding:8px var(--pad) 9px}
+#hD div:last-child{flex:6 1 42%;border-left-color:var(--rule)}
+#hD dt{font-size:13px;line-height:17px;color:var(--soft)}
+#hD dd{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
+#hD div:last-child dd{font-weight:400}
+#hV::after,#hD div:first-child::after{font-size:20px;line-height:26px;font-weight:400;letter-spacing:0;color:var(--soft)}
+#hV::after{content:"=";content:"=" / ""}
+#hD div:first-child{padding-right:32px}
+#hD div:first-child::after{content:"+";content:"+" / "";position:absolute;right:var(--pad);top:50%;translate:0 -50%}
+
+/* ---------- Conferência (gerada dentro de #grid): uma linha clicável por assunto ---------- */
+.check{border-top:1px solid var(--rule);grid-column:1/-1;display:grid;grid-template-columns:minmax(0,8fr) minmax(max-content,4fr) minmax(0,10fr)}
+.check .head,.check p.soft{grid-column:1/-1}
+.check button{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:max(var(--row),34px);padding:0;text-align:left;line-height:20px}
+.check button+button{border-top:1px solid var(--line)}
+.check button>span{display:contents;font-size:14px}.check br{display:none}
+/* cabeçalho e observação atravessam as três colunas sem alargar a do valor */
+.check .head,.check p.soft{width:0;min-width:100%}
+/* o texto solto do rótulo vira item anônimo da primeira coluna; o recuo vem do botão */
+.check button{padding-left:var(--pad)}
+.check b{grid-column:2;grid-row:1;align-self:stretch;display:flex;align-items:baseline;align-content:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-inline:var(--pad);border-left:1px solid var(--line);font-size:15px;white-space:nowrap}
+.check b::before{content:"ISS";font-size:13px;font-weight:400;color:var(--soft)}
+.check button .soft{grid-column:3;grid-row:1;align-self:stretch;align-content:center;border-left:1px solid var(--line);padding:4px 104px 4px var(--pad)}
+.check button::after{content:"Ver notas  ›";grid-column:3;grid-row:1;justify-self:end;padding-right:var(--pad);font-size:13px;color:var(--blue);white-space:pre}
+.check button:hover{background:var(--tint)}
+.check button:hover::after,.check button:focus-visible::after{text-decoration:underline;text-underline-offset:3px}
+.check p.soft{margin:0!important;padding:8px var(--pad);line-height:18px;border-top:1px solid var(--line)}
+
+@media(min-width:1200px){#hD div:last-child dt::after{content:" · não se soma ao total"}}
+/* com largura, a observação vai para a faixa do título, como a do ISS */
+@media(min-width:1280px){.check{position:relative}.check p.soft{position:absolute;right:0;top:0;width:auto;min-width:0;max-width:calc(100% - 270px);height:var(--strip);display:flex;align-items:center;padding-block:0;border:0;text-align:right}}
+@media(max-width:1339px){.iss .head{flex-wrap:wrap}}
+@media(max-width:1199px){#hD dd{font-size:18px}}
+@media(max-width:899px){
+  .iss .head{padding:0}.iss .head h2{flex:1 0 100%;align-content:center;min-height:var(--strip);padding:5px var(--pad)}
+  .iss .head small{flex:1 0 100%;text-align:left;text-wrap:wrap;padding:8px var(--pad);background:var(--paper);border-top:1px solid var(--line)}
+  #hV,#hD{flex-basis:100%}#hD{margin-left:-1px}
+}
+@media(max-width:979px){
+  .check{grid-template-columns:minmax(0,1fr) auto}
+  .check button{padding-block:8px;row-gap:2px}
+  .check b{align-self:center;align-items:baseline;justify-content:end;border:0;gap:6px}
+  .check button .soft{grid-column:1;grid-row:2;padding:0;border:0}
+  .check button::after{grid-column:2;grid-row:2}
+}
+@media(max-width:700px){
+  #hV{font-size:min(34px,7.6vw)}
+  #hD div{flex-basis:40%}#hD div:last-child{flex-basis:100%;border-left-color:var(--line)}
+  #hD div:last-child dt::after{content:" · não se soma ao total"}
+  .check b{grid-column:1/-1;grid-row:2;justify-content:start;padding:0}
+  .check button .soft{grid-column:1;grid-row:3}.check button::after{grid-row:2/4;align-self:center}
+}
+@media print{.check button::after{display:none}}
+/* planilha antiga, sem o municipio do ISS: nao ha conta para mostrar */
+#warn:not([hidden])~.corpo :is(#hV,#hD div:first-child)::after{content:none}
+@media(max-width:359px){#hD div{min-width:0}#hD div:last-child{flex-basis:100%}#hD dd{font-size:16px}#hD div:first-child{padding-right:22px}}
+/* ---------- Notas filtradas: totais, gráfico e tabela de meses ---------- */
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.num{text-align:right}
+
+.sel{border-top:1px solid var(--rule);--col:light-dark(#4c78ad,#6a93c6);--col-on:light-dark(#1e4e8c,#9dc0ec)}
+.kpis{display:grid;grid-template-columns:var(--u)}
+.kpis div{display:flex;flex-wrap:wrap;align-items:baseline;align-content:start;gap:0 6px;padding:10px var(--pad)}
+.kpis div+div{border-left:1px solid var(--line)}
+.kpis b{font-size:16px;line-height:22px}
+.kpis .soft{line-height:20px}
+
+/* O título do gráfico é um rótulo dentro do quadro, não uma faixa.
+   A tabela ocupa a altura toda ao lado: 28 de cabeçalho + 12 linhas e meia de 24,
+   para a linha cortada mostrar que há mais meses abaixo. */
+.months{display:grid;isolation:isolate;grid-template:40px 288px/minmax(0,16fr) minmax(0,6fr);border-top:1px solid var(--line)}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:0 16px;padding:4px var(--pad) 0}
+.sub h2{font-size:14px;font-weight:600}
+.sub .soft{white-space:nowrap}
+.plot{padding:6px var(--pad) 0 0}
+#chart{display:block;width:100%;height:270px;overflow:visible}
+#chart text{fill:var(--soft);font-size:12px}
+#chart line{stroke:var(--line)}
+#chart>line:first-child{stroke:var(--rule)}
+#chart .b{fill:var(--col)}
+#chart g{cursor:pointer;outline:0}
+#chart g:hover rect,#chart g:focus-visible rect{fill:light-dark(#1b232e12,#ffffff14)}
+#chart g:hover .b,#chart g:focus-visible .b{fill:var(--col-on)}
+#chart g:hover text,#chart g:focus-visible text{fill:var(--ink)}
+#chart g:focus-visible rect{stroke:var(--blue);stroke-width:2}
+
+.nums{grid-area:1/2/-1/3;isolation:isolate;border-left:1px solid var(--line);overflow:auto;scroll-padding-top:28px;scrollbar-width:thin;scrollbar-color:var(--rule) var(--tint)}
+/* foco desenhado por cima, senão o cabeçalho fixo da tabela o cobre */
+.nums:focus-visible{outline:0}
+.months:has(.nums:focus-visible)::after{content:"";grid-area:1/2/-1/3;z-index:3;border:2px solid var(--blue);pointer-events:none}
+#cN td{height:24px;padding:0 5px;background:var(--paper);border-bottom:1px solid var(--line);white-space:nowrap}
+#cN td:first-child{position:sticky;left:0;padding-left:var(--pad)}
+#cN td:last-child{padding-right:var(--pad)}
+#cN thead td{position:sticky;top:0;z-index:1;height:28px;color:var(--soft);font-size:12px;border-bottom-color:var(--rule)}
+#cN thead td:first-child{z-index:2}
+#cN tbody tr:hover td{background:var(--tint)}
+#cN tbody tr:nth-child(n+12):last-child td{border-bottom:0}
+
+/* Nenhuma nota: o quadro encolhe em volta do aviso */
+.months:has(#chart>text:only-child) .sub .soft{visibility:hidden}
+
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--rule);box-shadow:0 2px 6px light-dark(#1b232e24,#0006);padding:0 10px 6px;font-size:13px;line-height:19px;white-space:nowrap}
+#tip b{display:block;margin:0 -10px 5px;padding:4px 10px;background:var(--tint);border-bottom:1px solid var(--line);font-weight:600}
+#tip b+br{display:none}
+
+@media(max-width:1599px){.kpis div{flex-direction:column;align-items:start;padding-block:8px}}
+@media(max-width:1339px){
+  .months{grid-template-columns:minmax(0,12fr) minmax(0,10fr)}
+}
+@media(max-width:1120px){.kpis b{font-size:15px}}
+@media(max-width:899px){
+  .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kpis div{grid-column:span 2}
+  .kpis div:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line)}
+  .kpis div:nth-child(4){border-left:0}
+  .months{grid-template:auto/minmax(0,1fr)}
+  .sub{min-height:40px}
+  .plot{height:284px}
+  .nums,.months:has(.nums:focus-visible)::after{grid-area:3/1}
+  .nums{border-left:0;border-top:1px solid var(--line);max-height:281px}
+}
+@media(max-width:700px){
+  .sel>.head{flex-wrap:wrap;padding-block:7px}
+  .sel>.head h2{flex:1 0 100%}
+  .sel>.head small{text-align:left;text-wrap:balance}
+  .sub .soft{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis div:nth-child(n){grid-column:auto;border-left:0;border-top:1px solid var(--line)}
+  .kpis div:nth-child(1){grid-column:1/-1;flex-direction:row;align-items:baseline;border-top:0}
+  .kpis div:nth-child(2n+3){border-left:1px solid var(--line)}
+}
+@media print{.sub .soft{display:none}.months{grid-template-rows:40px auto}}
+
+/* Nenhuma nota: sem gráfico nem tabela, só o aviso, igual ao dos rankings */
+.months:has(#cN tbody:empty){display:block}
+.months:has(#cN tbody:empty) :is(.nums,#chart){display:none}
+.months:has(#cN tbody:empty) .sub{min-height:36px}
+.months:has(#cN tbody:empty) .plot{height:auto;padding:0 var(--pad) 12px}
+.months:has(#cN tbody:empty) .plot::after{content:"Nenhuma nota com estes filtros.";font-size:13px;color:var(--soft)}
+/* um mês só: sem o realce de fundo, que tomaria o quadro inteiro */
+#chart g:only-of-type:hover rect{fill:transparent}
+/* ---------- Rankings (gerados dentro de #grid) ----------
+   Pauta única: título e linhas medem --row, réguas incluídas. Assim as réguas
+   de quadros vizinhos caem sempre na mesma altura, tenham quantas linhas tiverem. */
+.grid .card{border-top:1px solid var(--rule)}
+.check button:hover{background:var(--tint)}
+.bars{display:grid;grid-template-columns:minmax(0,1fr) minmax(128px,max-content) 80px;grid-auto-rows:var(--row);align-content:start;margin-bottom:-1px}
+.bars:nth-child(2),.bars:nth-child(5),.bars:nth-child(6){border-left:1px solid var(--rule)}
+.bars>*{grid-column:1/-1}
+.bars .head{min-height:0}
+.bars h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars>p{padding:5px var(--pad);line-height:19px;background:var(--paper);border-bottom:1px solid var(--line)}
+.bars button{display:grid;grid-template-columns:subgrid;grid-template-rows:calc(var(--row) - 8px) 4px;align-items:baseline;padding:0 0 3px;line-height:calc(var(--row) - 8px);text-align:left;background:var(--paper);border-bottom:1px solid var(--line)}
+.bars .n{grid-area:1/1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:var(--pad)}
+.bars .v{grid-area:1/2/auto/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;justify-items:end;white-space:nowrap;padding-inline:var(--pad)}
+.bars:nth-child(6) .v{display:block;text-align:right}
+/* medida: apoiada na régua, com trilho até a coluna do valor e cheia na proporção do maior */
+.bars button>i{grid-area:2/1;height:4px;margin-left:var(--pad);background:var(--press)}
+.bars i i{display:block;height:4px;min-width:2px;background:var(--bar)}
+.bars i i[style="width:0%"]{min-width:0}
+.bars button:has(i[style="width:0%"]) .v{color:var(--soft)}
+.bars button:hover:not(:disabled){background:var(--tint)}
+.bars button:hover:not(:disabled) .n{color:var(--blue)}
+.bars button:active:not(:disabled){background:var(--press)}
+
+@media(min-width:900px){
+  .bars:nth-child(3){grid-row:span 2}
+  /* a sobra de altura fica toda no último quadro da direita, sem deslocar a pauta */
+  .corpo{grid-template-rows:repeat(5,auto) 1fr}
+}
+@media(max-width:899px){.bars:nth-child(n){border-left:0}}
+@media(max-width:700px){
+  .bars{grid-auto-rows:auto;background:none}
+  .bars .head{min-height:40px;padding-block:6px}.bars h2{white-space:normal;line-height:18px}
+  .bars button{grid-template-rows:auto 18px;row-gap:3px;padding-block:8px;line-height:18px}
+  .bars .n{grid-area:1/1/auto/-1;white-space:normal;overflow-wrap:anywhere;padding-right:var(--pad)}
+  .bars .v{grid-area:2/2/auto/-1}
+  .bars button>i{align-self:center}
+}
+/* ---------- Lista de notas ----------
+   --barra é a altura da barra de filtros fixa (ui/20-lista.js); 0px quando ela não está fixa. */
+.tablebox{position:relative;border-top:1px solid var(--rule)}
+.tablebox .head{position:relative;gap:0;border-bottom-color:var(--rule)}
+.tablebox .head h2{margin-right:auto;white-space:nowrap}
+/* O painel centraliza o título na tela ao clicar em "conferir". A margem abaixo desloca
+   esse centro para que o título pare logo depois da barra fixa. */
+.tablebox h2{padding-bottom:2px}
+#tT{scroll-margin-bottom:calc(100vh - 40px - 2*var(--barra,92px))}
+
+/* Escolher colunas: menu sobre a tabela */
+.tablebox details{align-self:stretch;border-left:1px solid var(--line)}
+@media(min-width:701px){#baixar{margin-right:calc(var(--pad)*-1)}}
+summary{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px;font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;list-style:none;white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:5px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}
+summary:hover,details[open]>summary{background:var(--press)}
+details[open]>summary::after{transform:scaleY(-1)}
+.menu{position:absolute;z-index:4;top:calc(100% + 1px);right:0;width:min(840px,100%);max-height:calc(100vh - var(--barra,92px) - 64px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rule) transparent;background:var(--paper);border:1px solid var(--rule);border-width:0 0 1px 1px;box-shadow:0 6px 16px light-dark(#1b232e26,#0006);scroll-margin-bottom:16px}
+.opcoes{width:min(400px,100%)}
+.head .opcoes button{display:grid;gap:1px;width:100%;margin:0;padding:10px var(--pad);border:0;text-align:left;font-weight:400;color:var(--ink)}
+.head .opcoes button+button{border-top:1px solid var(--line)}
+.head .opcoes b{color:var(--blue);font-size:14px}.head .opcoes button:hover{background:var(--tint)}.head .opcoes button:disabled{opacity:.65;cursor:wait}
+.menu p{padding:8px var(--pad);font-size:13px;line-height:18px;color:var(--soft);border-bottom:1px solid var(--line)}
+#cols{columns:4;column-gap:0;column-rule:1px solid var(--line);padding:6px 0}
+#cols label{display:flex;gap:8px;align-items:center;min-height:27px;padding:3px var(--pad);font-size:13px;line-height:18px;cursor:pointer;break-inside:avoid}
+#cols label:hover{background:var(--tint)}
+#cols label:not(:has(:checked)){color:var(--soft)}
+#cols label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:-2px}#cols input:focus-visible{outline:0}
+#cols input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--blue);cursor:pointer}
+
+/* Tabela: título, lista e páginas cabem juntos abaixo da barra fixa */
+#list{isolation:isolate;max-height:max(320px,100vh - var(--barra,92px) - 108px);overflow:auto;scroll-padding:34px 0 0 66px;scrollbar-color:var(--rule) var(--tint);border-bottom:1px solid var(--rule)}
+#tab th,#tab td{text-align:left;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;max-width:clamp(180px,15vw,260px);overflow:hidden;text-overflow:ellipsis}
+#tab tr>:last-child{border-right:0}
+#tab tbody tr:last-child td{border-bottom:0}
+#tab td{padding:0 10px;height:28px;background:var(--paper)}
+#tab .num{text-align:right}
+#tab th{position:sticky;top:0;z-index:2;max-width:none;background:var(--tint);padding:0;border-bottom-color:var(--rule)}
+#tab th button{display:block;width:100%;min-height:32px;text-align:inherit;font-size:12px;font-weight:700;color:var(--soft);padding:0 10px}
+@media(hover:hover){#tab tbody tr:hover td{background:var(--tint)}.pager button:hover:not(:disabled){background:var(--tint)}}
+#tab th button:hover:not(:disabled){color:var(--blue);background:var(--press)}
+#tab th:is([aria-sort=ascending],[aria-sort=descending]){background:var(--blue-soft)}
+#tab th:is([aria-sort=ascending],[aria-sort=descending]) button{color:var(--blue)}
+#tab tr:has(>.canc) td{color:var(--soft)}
+#tab tr .canc.canc{color:var(--error);font-weight:500;max-width:none}
+/* coluna fixa: régua dupla separa do que corre por baixo */
+#tab tr>:first-child{position:sticky;left:0;z-index:1;width:1px;border-right:3px double var(--rule)}
+#tab th:first-child{z-index:3}#tab tr>:only-child{border-right:0}
+#tab th:first-child button,#tab td button{padding-left:var(--pad)}
+#tab td:first-child{padding:0}
+#tab td button{display:block;width:100%;height:27px;text-align:left;color:var(--blue);font-weight:700}
+#tab td button:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* sem notas: só a mensagem */
+#list:has(tbody:empty)>table,#list:has(tbody:empty)+.pager{display:none}
+#list:has(tbody:empty){border-bottom:0}
+#list:has(tbody:empty)::after{content:"Nenhuma nota com estes filtros.";display:block;padding:12px var(--pad);font-size:13px;line-height:20px;color:var(--soft)}
+
+.pager{display:flex;align-items:center;height:var(--strip)}
+#pg{order:-1;flex:1;padding-inline:var(--pad);font-size:13px;color:var(--soft)}
+.pager button{height:100%;min-width:104px;border-left:1px solid var(--line);font-size:13px;color:var(--blue);font-weight:700}
+.pager button:disabled{color:var(--soft);font-weight:400;opacity:.75}
+/* uma página só: não há para onde ir */
+.pager:has(#prev:disabled):has(#next:disabled) button{display:none}
+
+@media(max-width:899px){#cols{columns:3}#list{max-height:max(320px,min(80vh,100vh - var(--barra,0px) - 126px))}}
+@media(max-width:700px){
+  .tablebox .head{display:grid;grid-template-columns:1fr 1fr;padding-inline:0}
+  .tablebox .head h2{grid-column:1/-1;align-content:center;min-height:40px;margin:0;padding-inline:var(--pad);border-bottom:1px solid var(--line)}
+  .tablebox details{border-left:0}
+  .tablebox details+details{border-left:1px solid var(--line)}.tablebox summary{justify-content:center;min-height:var(--strip);margin:0;padding-inline:8px}
+  .menu{width:100%;border-left:0;max-height:min(70vh,560px)}
+  #cols{display:grid;grid-template-columns:1fr 1fr}#cols label:nth-child(odd){border-right:1px solid var(--line)}
+}
+@media(pointer:coarse){
+  #cols label,#tab th button{min-height:44px}#tab td{height:44px}#tab td button{height:43px}#list{scroll-padding-top:46px}
+  #cols input{width:18px;height:18px}
+}
+@media(pointer:coarse){.tablebox .head{--strip:44px}}
+/* ---------- Nota aberta ----------
+   Os campos descem por colunas, então o que é do mesmo assunto (prestador, ISS, PIS/COFINS)
+   fica junto e campo comprido não abre buraco nos vizinhos. Descrição, chave e arquivo são
+   sempre os últimos e viram linhas inteiras no pé. A nota pode não ter algum deles: data-fim
+   (ui/30-nota.js) diz quantos existem. */
+#dlg{width:calc(100vw - 48px);max-width:820px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #00000040;overscroll-behavior:contain;scrollbar-color:var(--rule) var(--tint)}
+#dlg::backdrop{background:#0f151d80}
+#dlg .head{position:sticky;top:0;z-index:1;--strip:44px;border-bottom-color:var(--rule)}
+#dlg h2{font-size:18px;line-height:24px;padding-block:6px;overflow-wrap:anywhere}
+/* a linha fica em cima de cada campo (a do primeiro some sob o título): a sobra no pé da
+   coluna é folga do último campo, nunca uma célula vazia */
+#dL{margin-top:-1px}
+#dL dt,#dL dd{padding-inline:var(--pad);overflow-wrap:anywhere}
+#dL dt{border-top:1px solid var(--line);font-size:12px;color:var(--soft)}
+#dL dd{line-height:19px}
+
+@media(min-width:700px){
+  #dlg{--c:2;--nome:25%}
+  #dL{columns:var(--c);column-gap:0;column-rule:1px solid var(--line)}
+  #dL dt{padding-top:6px;line-height:15px;break-inside:avoid;break-after:avoid}
+  #dL dd{padding-bottom:6px;break-inside:avoid}
+  :is(#dL[data-fim="1"] dt:nth-last-of-type(1),#dL[data-fim="2"] dt:nth-last-of-type(-n+2),#dL[data-fim="3"] dt:nth-last-of-type(-n+3)),:is(#dL[data-fim="1"] dd:nth-last-of-type(1),#dL[data-fim="2"] dd:nth-last-of-type(-n+2),#dL[data-fim="3"] dd:nth-last-of-type(-n+3)){column-span:all}
+  :is(#dL[data-fim="1"] dt:nth-last-of-type(1),#dL[data-fim="2"] dt:nth-last-of-type(-n+2),#dL[data-fim="3"] dt:nth-last-of-type(-n+3)){height:1px;padding-top:0;line-height:33px}
+  :is(#dL[data-fim="1"] dt:nth-last-of-type(1),#dL[data-fim="2"] dt:nth-last-of-type(2),#dL[data-fim="3"] dt:nth-last-of-type(3)){border-top-color:var(--rule)}
+  :is(#dL[data-fim="1"] dd:nth-last-of-type(1),#dL[data-fim="2"] dd:nth-last-of-type(-n+2),#dL[data-fim="3"] dd:nth-last-of-type(-n+3)){padding:6px max(var(--pad),100% - 1120px) 8px calc(var(--nome) + var(--pad))}
+}
+/* quanto mais campos a nota tem, mais colunas e mais larga a folha */
+@media(min-width:700px){#dlg:has(dt:nth-of-type(10)){--c:3;--nome:calc(100%/3)}}
+@media(min-width:900px){#dlg:has(dt:nth-of-type(16)){--c:4;--nome:25%;max-width:1080px}}
+@media(min-width:1100px){#dlg:has(dt:nth-of-type(34)){--c:5;--nome:20%;max-width:1240px}}
+
+/* celular: uma lista só, nome à esquerda e valor à direita, sem subir e descer por colunas */
+@media(max-width:699px){
+  #dlg{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  #dL{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr)}
+  #dL dt,#dL dd{padding-block:7px;border-top:1px solid var(--line)}
+  #dL dt{padding:9px 0 7px var(--pad);line-height:15px}
+}
+/* ---------- Impressão: duas folhas A4 em pé ----------
+   Folha 1: filtros usados, ISS, conferência, totais, gráfico e todos os meses.
+   Folha 2: rankings em duas colunas. A lista de notas fica de fora (sai pelo .csv).
+   Vem por último e usa !important porque precisa vencer as regras por largura de tela. */
+@font-face{font-family:"Sem X";src:local("Segoe UI Symbol"),local("SegoeUISymbol"),local("DejaVu Sans");unicode-range:U+2715;size-adjust:0%}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  :root,:root[data-theme]{color-scheme:light!important;--row:auto;--strip:28px;--pad:10px}
+  *,::before,::after{print-color-adjust:exact;-webkit-print-color-adjust:exact;animation:none!important;transition:none!important}
+  html,body{background:#fff!important}
+  body{font-size:12px;line-height:1.4;overflow:visible}
+  .soft,.head small,.head>.soft{font-size:11px!important;line-height:15px}
+
+  /* some tudo o que só serve na tela */
+  .acts,.tablebox,.noprint,.sel>.head small,.months :is(.head,.sub) .soft,#clear,#tip,#pick{display:none!important}
+  /* a moldura vai em cada quadro: a folha não fica com lateral solta até o rodapé */
+  .sheet{width:calc(100% - 1px)!important;max-width:none!important;margin:0!important;border:0!important}
+  header,.consulta,#warn,.iss,.check,.sel{border-inline:1px solid var(--rule)!important}
+  .iss,.check,.bars button,.kpis,.plot,#cN tr{break-inside:avoid}
+  .sel,.months,.nums{break-inside:auto}
+  .head{--strip:28px!important;height:auto!important;min-height:var(--strip)!important;padding:4px var(--pad)!important;break-after:avoid}
+  .head h2,.head h3{font-size:13px!important;line-height:18px!important;padding:0!important;min-height:0!important;flex:none!important}
+  .iss>.head h2,.sel>.head h2{font-size:14px!important}
+  .head small{padding:0!important;border:0!important;background:none!important;text-align:right!important;flex:0 1 auto!important}
+
+  /* cabeçalho */
+  header{display:block!important;min-height:0!important;border-top:1px solid var(--rule)}
+  .ident{padding:7px var(--pad)}
+  h1{font-size:18px;line-height:22px}
+  #file{font-size:11px;line-height:15px}
+
+  /* filtros usados, como campos preenchidos */
+  .consulta{position:static!important;margin:0!important}
+  .filters{display:flex!important;flex-wrap:wrap;border:0!important;border-top:1px solid var(--rule)!important;outline:0;overflow:clip}
+  .filters>:nth-child(n){flex:1 1 auto;border:0!important;border-top:1px solid var(--line)!important;margin-top:-1px}
+  .filters>:nth-child(n+2){border-left:1px solid var(--line)!important}
+  .filters label>span{top:5px;font-size:11px;line-height:14px}
+  .filters label::after{display:none!important}
+  .filters select,.filters input{background:none;field-sizing:content;max-width:100%;height:38px!important;min-height:0!important;padding:18px var(--pad) 3px!important;font-size:12px!important;line-height:16px!important;opacity:1;outline:0!important;caret-color:transparent;overflow:visible}
+  .filters input::-webkit-search-cancel-button{display:none}
+  .filters>:has(input:placeholder-shown){display:none!important}
+  .applied{padding:5px var(--pad)!important;align-items:baseline!important;border:0!important;border-top:1px solid var(--line)!important}
+  .applied>span{font-size:11px}
+  .periodo{height:auto!important;padding:5px var(--pad)!important;border:0!important;border-top:1px solid var(--line)!important;font-size:11px}
+  #perDatas select{appearance:none;height:auto!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;field-sizing:content;font-size:12px!important;font-weight:700;opacity:1;outline:0!important}
+  #chips{gap:2px 16px!important;flex-wrap:wrap!important;overflow:visible!important}
+  /* "Sem X" zera só o sinal de remover que vem no texto da etiqueta */
+  #chips button{font-family:"Sem X","Segoe UI",Arial,"Liberation Sans",sans-serif;font-size:12px!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;white-space:normal!important;overflow:visible!important;text-align:left;font-weight:700}
+
+  /* ISS */
+  .iss{border-top:1px solid var(--rule)!important}
+  .cells{display:flex!important;flex-wrap:wrap}
+  #hV{flex:1 0 auto;padding:6px var(--pad)!important;font-size:25px!important;line-height:32px!important;white-space:nowrap}
+  #hD{flex:99 1 auto;display:grid!important;grid-template-columns:auto auto auto!important}
+  #hD div{padding:6px var(--pad)!important;border-top:0!important;grid-column:auto!important}
+  #hD div+div{border-left:1px solid var(--line)!important}#hD div:last-child{border-left-color:var(--rule)!important}
+  #hD dt{font-size:11px;line-height:15px}
+  #hD dd{font-size:15px!important;line-height:20px!important;white-space:nowrap}
+
+  /* conferência: três campos lado a lado */
+  .check{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;position:static!important;border-top:1px solid var(--rule)!important;margin:0!important}
+  .check :is(.head,p.soft){width:auto!important;min-width:0!important;grid-column:1/-1!important}
+  .check button{grid-column:auto!important;display:flex!important;flex-direction:column;align-items:flex-start!important;gap:0!important;min-height:0!important;padding:6px var(--pad)!important;border:0!important;border-right:1px solid var(--line)!important;line-height:16px;font-size:12px}
+  .check button:nth-of-type(3){border-right:0!important}
+  .check button>span{font-size:12px!important}
+  .check button::after{display:none!important}
+  .check b{order:1;display:flex!important;flex:none!important;align-self:auto!important;align-items:baseline!important;justify-content:start!important;gap:5px!important;margin-top:auto;padding:0!important;border:0!important;font-size:15px!important;line-height:20px!important}
+  .check b::before{font-size:11px!important}
+  .check button .soft{order:2;padding:0!important;border:0!important;align-self:auto!important}
+  .check p.soft{position:static!important;display:block!important;max-width:none!important;height:auto!important;text-align:left!important;padding:5px var(--pad)!important;border:0!important;border-top:1px solid var(--line)!important}
+
+  /* totais, gráfico e meses */
+  .sel{border-block:1px solid var(--rule)!important}
+  .kpis{display:flex!important;border-top:0}
+  .kpis div:nth-child(n){flex:1 1 auto;min-width:min-content;display:flex;flex-direction:column!important;flex-wrap:nowrap;padding:6px var(--pad)!important;border:0!important}
+  .kpis div:nth-child(n+2){border-left:1px solid var(--line)!important}
+  .kpis b{font-size:14px!important;line-height:18px!important;white-space:nowrap}
+  .months{display:block!important;border-top:1px solid var(--line)!important}
+  .sub{min-height:0!important;padding:8px var(--pad) 0!important}.sub h2{font-size:12px!important;line-height:16px}
+  .plot{height:auto!important;padding:10px var(--pad) 4px 20px!important}
+  /* O gráfico foi desenhado na largura da tela e encolhe na folha: a letra cresce na mesma medida.
+     A largura original está no viewBox. */
+  #chart{width:100%!important;height:auto!important;margin:0!important;max-height:215px;overflow:visible;--t:12px}
+  #chart text{font-size:var(--t)!important}
+  #chart line,#chart .b{vector-effect:non-scaling-stroke}
+  #chart g :is(rect,.b){stroke:none!important}#chart g rect{fill:none!important}
+  #chart:is([viewBox^="0 0 7"],[viewBox^="0 0 8"]){--t:13px}
+  #chart[viewBox^="0 0 9"]{--t:15px}
+  #chart[viewBox^="0 0 10"]{--t:16px}
+  #chart[viewBox^="0 0 11"]{--t:18px}
+  #chart[viewBox^="0 0 12"]{--t:19px}
+  #chart:is([viewBox^="0 0 13"],[viewBox^="0 0 14"]){--t:21px}
+  #chart:is([viewBox^="0 0 15"],[viewBox^="0 0 16"],[viewBox^="0 0 17"],[viewBox^="0 0 18"]){--t:24px}
+  /* muitos meses: na folha estreita sobra rótulo só de 2 em 2 ou de 4 em 4 colunas */
+  #chart:has(g:nth-of-type(15)):has(g:nth-of-type(2) text) g:nth-of-type(even) text,
+  #chart:has(g:nth-of-type(19)):has(g:nth-of-type(3) text) g:not(:nth-of-type(4n+1)) text{display:none}
+  .nums{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important}
+  /* meses em duas colunas; o cabeçalho se repete na segunda */
+  #cN,#cN thead,#cN tbody{display:block;width:100%}
+  #cN{font-size:11px!important}
+  #cN td{font-size:11px!important}
+  #cN tr{display:grid;grid-template-columns:44px 40px minmax(0,1.15fr) minmax(0,1fr);width:100%}
+  #cN td{height:auto!important;padding:1px 0!important;line-height:16px;border:0!important;background:none!important;position:static!important}
+  #cN td:nth-child(n+2){text-align:right}
+  #cN thead{border-bottom:1px solid var(--line)}
+  #cN tbody{columns:2;column-gap:0;column-rule:1px solid var(--line)}
+  #cN tbody tr{padding-inline:var(--pad);border-bottom:1px solid var(--line)}
+  .nums{container-type:inline-size}
+  #cN thead tr{width:50%;padding-inline:var(--pad)}
+  #cN thead td{position:relative!important;color:var(--soft);padding:2px 0!important}
+  #cN thead td::after{position:absolute;inset:2px 0;translate:50cqw}
+  #cN:not(:has(tbody tr:nth-child(2))) thead td::after{display:none}
+  #cN thead td:nth-child(1)::after{content:"Período"}#cN thead td:nth-child(2)::after{content:"Notas"}#cN thead td:nth-child(3)::after{content:"Serviços"}#cN thead td:nth-child(4)::after{content:"ISS"}
+
+  /* rankings: folha 2 */
+  .corpo{display:grid!important;grid-template:repeat(5,auto) 1fr/repeat(2,minmax(0,1fr))!important}
+  .bars:nth-child(-n+2){break-before:page}
+  .bars:nth-child(n){grid-column:auto!important;margin:0!important;border:1px solid var(--rule)!important}
+  .bars:nth-child(n+3){border-top:0!important}
+  .bars:is(:nth-child(2),:nth-child(5),:nth-child(6)){border-left:0!important}
+  .bars:nth-child(3){grid-row:span 2!important}
+  .bars{display:block!important;background:none!important}
+  .bars>p{padding:6px var(--pad)!important;border:0!important}
+  /* nome inteiro em cima; medida, valor e % embaixo */
+  .bars button{display:grid!important;grid-template:auto 16px/minmax(0,1fr) auto!important;gap:0 12px!important;width:100%;height:auto!important;min-height:0!important;max-height:none!important;padding:4px var(--pad)!important;border:0!important;border-bottom:1px solid var(--line)!important;line-height:16px!important;align-items:center!important;background:none!important}
+  .bars button:last-child{border-bottom:0!important}
+  .bars .n{grid-area:1/1/2/-1!important;padding:0!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+  .bars button>i{position:static!important;grid-area:2/1!important;align-self:center!important;height:5px!important;margin:0!important;background:var(--press)}
+  .bars i i{height:5px!important}
+  .bars .v{grid-area:2/2!important;display:flex!important;width:auto!important;min-width:178px!important;justify-content:flex-end;align-items:baseline!important;padding:0!important;border:0!important;font-size:12px!important}
+  .bars:nth-child(6) .v{min-width:120px!important}
+  .bars .v .soft{width:58px!important;margin:0!important;padding:0!important;border:0!important;text-align:right;display:block!important;align-self:auto!important}
+
+  /* nenhuma nota: o quadro encolhe e tudo cabe numa folha */
+  .corpo:has(#cN tbody:empty) .bars{break-before:auto!important}
+  .corpo:has(#cN tbody:empty) .bars:nth-child(-n+2){border-top:0!important}
+  .months:has(#cN tbody:empty) .nums{display:none!important}
+  .months:has(#cN tbody:empty) .plot{height:56px!important;padding:0!important;overflow:hidden;display:flex;align-items:center}
+  .months:has(#cN tbody:empty) #chart{flex:none}
+
+  /* com uma nota aberta, imprime só a nota */
+  body:has(dialog[open]) .sheet{display:none!important}
+  dialog[open]{position:static!important;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;overflow:visible!important;box-shadow:none!important}
+  dialog::backdrop{display:none}
+  dialog .head{position:static!important}#close{display:none!important}
+  #dL :is(dt,dd){break-inside:avoid}
+}
+/* notas antigas escondidas pelo filtro de 5 anos: dizer isso no título do ISS */
+.consulta:has(#perNota:not(:empty))~.corpo #hT::after{content:" · últimos 5 anos";font-weight:400;font-size:14px;color:var(--soft)}
+/* o ISS do topo acompanha período, busca e etiquetas: dizer isso no título */
+.consulta:has(#chips button,#fText:not(:placeholder-shown),#perDatas:not([hidden]) option:not(:first-child):checked)~.corpo #hT::after{content:" · só as notas filtradas";font-weight:400;font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div class="ident"><h1>Painel de notas fiscais</h1><p id="file">Nada sai deste computador: a planilha é lida só no seu navegador.</p></div>
+  <div class="acts">
+    <button id="swap" type="button" hidden>Trocar planilha</button>
+    <button id="print" type="button" hidden>Imprimir ou salvar PDF</button>
+    <button id="theme" type="button" aria-pressed="false" aria-label="Modo escuro">
+      <span class="sw" aria-hidden="true">
+        <span class="op lt"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="3.1" fill="currentColor"/><path d="M8 .8v2M8 13.2v2M.8 8h2M13.2 8h2M2.9 2.9l1.4 1.4M11.7 11.7l1.4 1.4M2.9 13.1l1.4-1.4M11.7 4.3l1.4-1.4" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>Claro</span>
+        <span class="op dk"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M13.6 10.2A6.2 6.2 0 0 1 5.8 2.4a6.2 6.2 0 1 0 7.8 7.8Z" fill="currentColor"/></svg>Escuro</span>
+      </span>
+    </button>
+  </div>
+</header>
+<input type="file" id="pick" accept=".csv,.xlsx,.txt" hidden>
+<main id="start">
+  <div id="drop">
+    <div class="pedido">
+      <h2><span class="p-solte">Solte aqui a sua planilha</span><span class="p-toque">Abra a sua planilha</span><span class="p-agora">Pode soltar o arquivo</span></h2>
+      <p>Use o <b>notas.csv</b> que o script gerou ou o <b>.xlsx</b> que você salvou no Excel.</p>
+      <div class="go"><button class="main" id="choose">Escolher arquivo</button><button id="demo">Ver com dados fictícios</button></div>
+    </div>
+    <p id="msg" role="alert"></p>
+  </div>
+  <section class="aceitos">
+    <div class="head"><h2>Que arquivo usar</h2></div>
+    <dl>
+      <div><dt>notas.csv</dt><dd class="abre">Abre</dd><dd>Do jeito que o script gerou.</dd></div>
+      <div><dt>Excel (.xlsx)</dt><dd class="abre">Abre</dd><dd>Só a primeira aba é lida. Mantenha a linha de títulos das colunas.</dd></div>
+      <div><dt>Planilha do script antigo</dt><dd class="abre">Abre em parte</dd><dd>Faltam alíquota, retenções e município do ISS. Gere outra com o script novo.</dd></div>
+      <div><dt>Excel antigo (.xls) ou com senha</dt><dd class="nao">Não abre</dd><dd>No Excel, use Salvar como &gt; Pasta de Trabalho do Excel (.xlsx), sem senha.</dd></div>
+      <div><dt>Qualquer outra planilha</dt><dd class="nao">Não abre</dd><dd>É preciso ter as colunas grupo, situacao e valor_servico.</dd></div>
+    </dl>
+  </section>
+</main>
+<main id="app" hidden>
+  <div class="consulta">
+  <section class="filters" aria-label="Filtros">
+    <label class="f1"><span>Quais notas</span><select id="fView"><option value="emitidas">Emitidas no município</option><option value="aqui">De fora, com ISS devido aqui</option><option value="outras">Todas as de fora</option><option value="todas">Todas</option></select></label>
+    <label class="f2"><span>Situação</span><select id="fSit"><option value="ativa">Ativas</option><option value="canc">Canceladas</option><option value="">Todas</option></select></label>
+    <label class="f3"><span>Mês por</span><select id="fDate"><option value="competencia">Competência</option><option value="emissao">Emissão</option></select></label>
+    <label class="f4"><span>Período</span><select id="fPer"><option value="5">Últimos 5 anos</option><option value="tudo">Todo o período</option><option value="livre">Escolher período</option></select></label>
+    <label class="f6"><span>Gráficos por</span><select id="fMet"><option value="valor_servico">Valor do serviço</option><option value="valor_iss">Valor do ISS</option><option value="qtd">Quantidade de notas</option></select></label>
+    <div class="f7"><label><span>Buscar</span><input type="search" id="fText" placeholder="Nome, CNPJ, número ou serviço"></label><button id="clear">Limpar filtros</button></div>
+  </section>
+  <div class="periodo" id="perLinha" hidden>
+    <span id="perDatas"><label for="fFrom">De</label><select id="fFrom"></select><label for="fTo">até</label><select id="fTo"></select></span>
+    <span id="perNota" role="status"></span>
+  </div>
+  <div class="applied"><span>Filtrando por</span><div id="chips"></div></div>
+  </div>
+  <p id="warn" hidden></p>
+  <!-- .corpo e #grid formam uma grade so: #grid e display:contents para a conferencia subir para perto do ISS -->
+  <div class="corpo">
+  <section class="iss" aria-labelledby="hT">
+    <div class="head"><h2 id="hT"></h2><small id="hS"></small></div>
+    <div class="cells"><strong id="hV"></strong><dl id="hD"></dl></div>
+  </section>
+  <section class="sel" aria-labelledby="selT">
+    <div class="head"><h2 id="selT">Notas filtradas</h2><small>“Quais notas” e “Situação” valem só daqui para baixo</small></div>
+    <section class="kpis" id="kpis" aria-label="Totais"></section>
+    <section class="months" aria-labelledby="cT">
+      <div class="sub"><h2 id="cT"></h2><span class="soft">Clique em uma coluna para filtrar</span></div>
+      <div class="plot"><svg id="chart" role="group" aria-labelledby="cT"></svg></div>
+      <div class="nums" tabindex="0" role="region" aria-label="Números do gráfico"><table id="cN"></table></div>
+    </section>
+  </section>
+  <section class="grid" id="grid"></section>
+  <section class="tablebox">
+    <div class="head">
+      <h2 id="tT"></h2>
+      <details class="noprint"><summary>Escolher colunas</summary><div class="menu"><p>Vale para a lista na tela. O arquivo baixado sai sempre com todas as colunas.</p><div id="cols"></div></div></details>
+      <details class="noprint" id="baixar"><summary>Baixar esta lista</summary><div class="menu opcoes">
+        <button id="exportX" type="button"><b>Excel (.xlsx)</b><span class="soft">Abre pronto no Excel, com valores e datas formatados</span></button>
+        <button id="export" type="button"><b>CSV (.csv)</b><span class="soft">Texto separado por ponto e vírgula, para outros sistemas</span></button>
+        <p id="xErro" role="alert" hidden></p>
+      </div></details>
+    </div>
+    <div id="list" tabindex="0" role="region" aria-labelledby="tT"><table id="tab"></table></div>
+    <div class="pager"><button id="prev">Anterior</button><span id="pg"></span><button id="next">Próxima</button></div>
+  </section>
+  </div>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="dT"><div class="head"><h2 id="dT"></h2><button id="close">Fechar</button></div><dl id="dL"></dl></dialog>
+<div id="tip" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* campo: [título, tipo]  v=valor em R$, p=percentual, c=código, d=data, t=texto */
+const F={grupo:['Grupo','t'],situacao:['Situação','t'],numero:['Número','c'],emissao:['Emissão','d'],competencia:['Competência','d'],prestador_doc:['CNPJ/CPF prestador','c'],prestador_nome:['Prestador','t'],prestador_im:['Inscrição municipal','c'],prestador_simples:['Regime do prestador','t'],tomador_doc:['CNPJ/CPF tomador','c'],tomador_nome:['Tomador','t'],intermediario_doc:['CNPJ/CPF intermediário','c'],intermediario_nome:['Intermediário','t'],cod_servico_nacional:['Cód. serviço nacional','c'],cod_servico_municipal:['Cód. serviço municipal','c'],cod_nbs:['NBS','c'],servico:['Serviço','t'],local_prestacao:['Local da prestação','t'],municipio_incidencia:['Município do ISS','t'],cod_ibge_incidencia:['IBGE do ISS','c'],tributacao_iss:['Tributação do ISS','t'],valor_servico:['Valor do serviço','v'],desconto_incondicionado:['Desc. incondicionado','v'],desconto_condicionado:['Desc. condicionado','v'],deducoes_bc:['Deduções','v'],base_calculo_iss:['Base de cálculo','v'],aliquota_iss:['Alíquota ISS','p'],valor_iss:['Valor do ISS','v'],iss_retido_por:['ISS retido por','t'],iss_retido:['ISS retido','v'],irrf_retido:['IRRF retido','v'],inss_retido:['INSS retido','v'],csll_retida:['CSLL retida','v'],base_pis_cofins:['Base PIS/COFINS','v'],aliquota_pis:['Alíquota PIS','p'],valor_pis:['Valor PIS','v'],pis_retido:['PIS retido','v'],aliquota_cofins:['Alíquota COFINS','p'],valor_cofins:['Valor COFINS','v'],cofins_retida:['COFINS retida','v'],total_retido:['Total retido','v'],valor_liquido:['Valor líquido','v'],base_ibs_cbs:['Base IBS/CBS','v'],valor_ibs:['Valor IBS','v'],valor_cbs:['Valor CBS','v'],descricao:['Descrição','t'],chave:['Chave de acesso','c'],arquivo:['Arquivo XML','t']};
+const KEYS=Object.keys(F), isNum=k=>F[k][1]==='v'||F[k][1]==='p';
+const DEF=['situacao','numero','emissao','prestador_nome','tomador_nome','servico','local_prestacao','municipio_incidencia','valor_servico','base_calculo_iss','aliquota_iss','valor_iss','iss_retido_por','iss_retido','irrf_retido','total_retido','valor_liquido','base_ibs_cbs','valor_ibs'];
+const brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}), int=new Intl.NumberFormat('pt-BR'), dec=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}), kom=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
+const MES='jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+const mName=m=>m.length===4?m:MES[+m.slice(5)-1]+'/'+m.slice(2,4);
+let R=[],ibge='',cidade='',temIncid=true,view=[],page=0,sort={k:'emissao',d:-1},pickF={};
+let cols=DEF.slice();try{const c=JSON.parse(localStorage.getItem('painel_colunas'));if(Array.isArray(c)&&c.length)cols=c.filter(k=>F[k])}catch{}
+
+/* ---------- leitura dos arquivos ---------- */
+function parseCSV(t){
+  const l=t.slice(0,t.search(/\r?\n|$/)),sep=[';','\t',','].sort((a,b)=>l.split(b).length-l.split(a).length)[0];
+  const out=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);out.push(row);row=[];c=''}
+    else c+=ch}
+  if(c||row.length){row.push(c);out.push(row)}
+  return out;
+}
+async function unzip(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('O arquivo .xlsx está danificado ou protegido por senha.');
+  const files={};let p=d.getUint32(e+16,true);
+  for(let n=d.getUint16(e+10,true);n--;){
+    const nl=d.getUint16(p+28,true),name=td.decode(u.subarray(p+46,p+46+nl));
+    files[name]={m:d.getUint16(p+10,true),s:d.getUint32(p+20,true),o:d.getUint32(p+42,true)};
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return async name=>{const f=files[name];if(!f)return'';
+    const a=f.o+30+d.getUint16(f.o+26,true)+d.getUint16(f.o+28,true),raw=u.subarray(a,a+f.s);
+    return f.m===0?td.decode(raw):new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+}
+const ent=s=>s.replace(/&(#x?[0-9a-f]+|\w+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):+e.slice(1)):({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[e]??m));
+const texts=s=>ent([...s.matchAll(/<t(?:\s[^>]*)?>([^<]*)<\/t>/g)].map(m=>m[1]).join(''));
+async function parseXLSX(buf){
+  const get=await unzip(buf),wb=await get('xl/workbook.xml'),rel=await get('xl/_rels/workbook.xml.rels');
+  const id=wb.match(/<sheet\s[^>]*r:id="([^"]+)"/)?.[1];
+  const tag=[...rel.matchAll(/<Relationship\s[^>]*>/g)].map(m=>m[0]).find(x=>x.includes(`Id="${id}"`));
+  const path=(tag?.match(/Target="([^"]+)"/)?.[1]||'worksheets/sheet1.xml').replace(/^\/?(xl\/)?/,'xl/');
+  const ss=[...(await get('xl/sharedStrings.xml')).matchAll(/<si>(.*?)<\/si>/gs)].map(m=>texts(m[1]));
+  const out=[];
+  for(const r of (await get(path)).matchAll(/<row[\s>].*?<\/row>/gs)){const row=[];
+    for(const c of r[0].matchAll(/<c\s([^>]*?)(?:\/>|>(.*?)<\/c>)/gs)){
+      const ref=c[1].match(/r="([A-Z]+)/),t=c[1].match(/\bt="(\w+)"/)?.[1],body=c[2]||'';
+      let i=0;if(ref)for(const ch of ref[1])i=i*26+ch.charCodeAt(0)-64;else i=row.length+1;
+      const v=body.match(/<v[^>]*>([^<]*)<\/v>/)?.[1];
+      row[i-1]=t==='inlineStr'?texts(body):v===undefined?'':t==='s'?ss[+v]:t==='str'||t==='e'?ent(v):Number(v)}
+    out.push(Array.from(row,x=>x??''))}
+  return out;
+}
+const toNum=v=>{if(typeof v==='number')return v;v=String(v).replace(/[^\d,.\-]/g,'');if(!v)return null;
+  if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return Number.isFinite(n)?n:null};
+const two=n=>String(n).padStart(2,'0');
+function toDate(v){ /* devolve AAAA-MM-DD ou AAAA-MM-DD HH:MM */
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*1440)*60000);return isNaN(d)?'':d.toISOString().slice(0,16).replace('T',' ').replace(' 00:00','')}
+  let m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d\d))?/);
+  if(m)return`${m[3]}-${two(m[2])}-${two(m[1])}`+(m[4]?` ${two(m[4])}:${m[5]}`:'');
+  m=String(v).match(/^(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d))?/);return m?m[1]+(m[2]?' '+m[2]:''):''}
+const toText=v=>{v=String(v??'').trim();const m=v.match(/^="(.*)"$/s);return m?m[1]:v.replace(/^'/,'')};
+function load(rows,name){
+  const h=(rows[0]||[]).map(x=>toText(x).toLowerCase());
+  if(!['grupo','situacao','valor_servico'].every(k=>h.includes(k)))throw Error('Esta planilha não parece ser a notas.csv gerada pelo script: não achei as colunas grupo, situacao e valor_servico.');
+  const ix=KEYS.map(k=>h.indexOf(k)),data=[];
+  for(const a of rows.slice(1)){if(!a.some(x=>x!==''))continue;const r={};
+    KEYS.forEach((k,i)=>{const v=ix[i]<0?'':a[ix[i]]??'';r[k]=isNum(k)?toNum(v):F[k][1]==='d'?toDate(v):toText(v)});
+    /* sem o total na nota, usa a soma dos tributos retidos */
+    r.ret=r.total_retido??['iss_retido','inss_retido','irrf_retido','csll_retida','pis_retido','cofins_retida'].reduce((s,k)=>s+(r[k]||0),0);
+    r.ativa=r.situacao.toUpperCase()==='ATIVA';
+    r.q=norm([r.numero,r.prestador_nome,r.prestador_doc,r.tomador_nome,r.tomador_doc,r.servico,r.descricao,r.chave].join(' '));data.push(r)}
+  if(!data.length)throw Error('A planilha está vazia: tem o cabeçalho, mas nenhuma nota.');
+  R=data;const top=(list,f)=>{const m=new Map;for(const r of list){const v=f(r);if(v)m.set(v,(m.get(v)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
+  /* a chave da nota começa com o código IBGE do município emissor */
+  ibge=top(R.filter(r=>r.grupo==='emitidas'&&/^\d{7}/.test(r.chave)&&r.chave.length>=44),r=>r.chave.slice(0,7))||top(R.filter(r=>r.grupo==='emitidas'),r=>r.cod_ibge_incidencia);
+  cidade=(ibge&&top(R.filter(r=>r.cod_ibge_incidencia===ibge),r=>r.municipio_incidencia))||(ibge?'o município '+ibge:'o município');
+  for(const r of R)r.aqui=!!ibge&&r.cod_ibge_incidencia===ibge;
+  temIncid=h.includes('cod_ibge_incidencia')&&!!ibge;
+  $('warn').hidden=temIncid;$('warn').textContent=h.includes('cod_ibge_incidencia')?'Esta planilha não tem nenhuma nota emitida no município, então o painel não sabe qual é o seu e não calcula o ISS dele. As demais informações continuam valendo.':'Esta planilha é da versão antiga do script e não tem alíquota, retenções nem o município do ISS. Rode python baixar_notas.py --planilha com o script novo e abra o arquivo de novo.';
+  $('file').textContent=`${name} · ${int.format(R.length)} notas · lida só neste computador`;
+  $('start').hidden=true;$('app').hidden=$('swap').hidden=$('print').hidden=false;reset();
+}
+async function open(file){
+  if(!file)return;$('msg').textContent='Lendo a planilha...';
+  try{const buf=await file.arrayBuffer(),u=new Uint8Array(buf);let rows;
+    if(u[0]===0x50&&u[1]===0x4b)rows=await parseXLSX(buf);
+    else if(u[0]===0xd0&&u[1]===0xcf)throw Error('Este é um Excel antigo (.xls) ou com senha. No Excel, use Salvar como > Pasta de Trabalho do Excel (.xlsx), sem senha.');
+    else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}rows=parseCSV(t)}
+    load(rows,file.name);$('msg').textContent=''}
+  catch(e){$('app').hidden=true;$('start').hidden=false;$('msg').textContent=e.message}
+}
+
+/* ---------- filtros e contas ---------- */
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const mon=r=>(r[$('fDate').value]||r.emissao||r.competencia).slice(0,7);
+const sum=(l,k)=>{let c=0;for(const r of l)c+=Math.round((r[k]||0)*100);return c/100};
+const met=()=>$('fMet').value, measure=l=>met()==='qtd'?l.length:sum(l,met());
+const fmt=n=>met()==='qtd'?int.format(n):brl.format(n);
+function months(){const s=[...new Set(R.map(mon))].filter(Boolean).sort(),a=$('fFrom').value,b=$('fTo').value;
+  const o=s.map(m=>`<option value="${esc(m)}">${esc(mName(m))}</option>`).join('');
+  $('fFrom').innerHTML='<option value="">Início</option>'+o;$('fTo').innerHTML='<option value="">Fim</option>'+o;$('fFrom').value=s.includes(a)?a:'';$('fTo').value=s.includes(b)?b:''}
+/* prazo de 5 anos, contado de hoje, pela mesma data escolhida em "Mês por" */
+const corte=()=>{const h=new Date,d=new Date(h.getFullYear()-5,h.getMonth(),h.getDate());return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const dia=r=>(r[$('fDate').value]||r.emissao||r.competencia).slice(0,10);
+let perAntes='5';
+function linhaPeriodo(){
+  const p=$('fPer').value,c=corte(),n=p==='5'?R.filter(r=>dia(r)&&dia(r)<c).length:0;
+  $('perDatas').hidden=p!=='livre';$('perNota').textContent=n?`${int.format(n)} ${n===1?'nota anterior':'notas anteriores'} a ${br(c)} fora da lista e das contas`:'';
+  $('perLinha').hidden=p!=='livre'&&!n}
+function reset(){$('fPer').value=perAntes='5';$('fView').value=R.some(r=>r.grupo==='emitidas')?'emitidas':'todas';$('fSit').value='ativa';$('fText').value='';pickF={};$('fFrom').value=$('fTo').value='';months();draw()}
+const CH={prest:['Prestador',r=>r.prestador_doc||r.prestador_nome],tom:['Tomador',r=>r.tomador_doc||r.tomador_nome],serv:['Serviço',r=>r.cod_servico_nacional||r.servico],reg:['Regime',r=>r.prestador_simples],ret:['ISS retido por',r=>r.iss_retido_por],semiss:['Tributável sem valor de ISS',r=>semIss(r)?'1':'0']};
+const semIss=r=>r.tributacao_iss==='Tributável'&&!r.valor_iss;
+function draw(){
+  const per=$('fPer').value,c5=per==='5'?corte():'',a=per==='livre'?$('fFrom').value:'',b=per==='livre'?$('fTo').value:'',q=norm($('fText').value.trim()).split(/\s+/).filter(Boolean),pf=Object.entries(pickF);
+  const base=R.filter(r=>{const m=mon(r),d=c5&&dia(r);return(!d||d>=c5)&&(!a||m>=a)&&(!b||(m&&m<=b))&&q.every(w=>r.q.includes(w)||(/^\w{2,3}\.\w{3}[\w./-]*$/.test(w)&&r.q.includes(w.replace(/[./-]/g,''))))&&pf.every(([k,v])=>CH[k][1](r)===v.id)});
+  linhaPeriodo();
+  const vw=$('fView').value,st=$('fSit').value;
+  const inV=r=>vw==='todas'||(vw==='emitidas'?r.grupo==='emitidas':r.grupo!=='emitidas'&&(vw==='outras'||r.aqui));
+  const scope=base.filter(inV);view=scope.filter(r=>!st||(st==='ativa')===r.ativa);page=0;
+  $('chips').innerHTML=pf.map(([k,v])=>`<button data-k="${k}" title="Remover filtro">${esc(CH[k][0])}${v.id==='1'&&k==='semiss'?'':': '+esc(v.name)} ✕</button>`).join('');
+  /* destaque: ISS que as notas ativas declaram para o município */
+  const at=base.filter(r=>r.ativa),aq=at.filter(r=>r.aqui),dn=aq.filter(r=>r.grupo==='emitidas'),fo=aq.filter(r=>r.grupo!=='emitidas');
+  $('hT').textContent='ISS declarado para '+cidade;$('hV').textContent=temIncid?brl.format(sum(aq,'valor_iss')):'Sem dados';
+  $('hS').textContent='Soma das notas ativas com ISS devido ao município. É o valor declarado, não o que foi pago.';
+  $('hD').innerHTML=[['Notas emitidas aqui',sum(dn,'valor_iss')],['Notas de fora',sum(fo,'valor_iss')],['Retido por quem contratou',sum(aq,'iss_retido')]].map(([t,v])=>`<div><dt>${t}</dt><dd>${brl.format(v)}</dd></div>`).join('');
+  const canc=scope.filter(r=>!r.ativa);
+  $('kpis').innerHTML=[[int.format(view.length),'notas'],[brl.format(sum(view,'valor_servico')),'em serviços'],[brl.format(sum(view,'valor_iss')),'de ISS nas notas'],[brl.format(sum(view,'ret')),'retido no total'],[int.format(canc.length),`canceladas, somando ${brl.format(sum(canc,'valor_servico'))}`]].map(([v,t])=>`<div><b>${v}</b><span class="soft">${t}</span></div>`).join('');
+  drawChart();
+  const rank=(k,label,n=10)=>{const m=new Map;for(const r of view){const id=CH[k][1](r)||'';if(!m.has(id))m.set(id,[]);m.get(id).push(r)}
+    const l=[...m].map(([id,rs])=>({id,k,name:id?label(rs[0])||id:'Não informado',v:measure(rs)})).sort((x,y)=>y.v-x.v);return{l:l.slice(0,n),n:l.length}};
+  const tot=measure(view)||1,bars=(t,{l,n})=>{const mx=Math.max(...l.map(x=>x.v),0)||1;
+    return`<div class="card bars"><div class="head"><h2>${t}</h2><span class="soft">${n>l.length?`${l.length} maiores de ${int.format(n)}`:''}</span></div>${l.map(x=>`<button ${x.id?`data-k="${x.k}" data-id="${esc(x.id)}" data-n="${esc(x.name)}"`:'disabled'} title="${esc(x.name)}"><span class="n">${esc(x.name)}</span><span class="v">${fmt(x.v)} <span class="soft">${dec.format(x.v/tot*100)}%</span></span><i><i style="width:${Math.max(0,x.v/mx*100)}%"></i></i></button>`).join('')||'<p class="soft">Nenhuma nota com estes filtros.</p>'}</div>`};
+  const M={valor_servico:'valor do serviço',valor_iss:'ISS',qtd:'quantidade'}[met()];
+  const trib=[['ISS','iss_retido'],['INSS','inss_retido'],['IRRF','irrf_retido'],['CSLL','csll_retida'],['PIS','pis_retido'],['COFINS','cofins_retida']].map(([n,k])=>({name:n,v:sum(view,k)})),tm=Math.max(...trib.map(x=>x.v))||1;
+  const cx=[['De fora, com ISS daqui e não retido',fo.filter(r=>r.iss_retido_por==='Não retido'),'fora'],['De fora, com ISS daqui e retido pelo tomador',fo.filter(r=>r.iss_retido_por==='Tomador'),'foraret'],['Emitidas aqui, tributáveis e sem valor de ISS',at.filter(r=>r.grupo==='emitidas'&&semIss(r)),'semiss']];
+  $('grid').innerHTML=bars('Prestadores por '+M,rank('prest',r=>r.prestador_nome))+bars('Tomadores por '+M,rank('tom',r=>r.tomador_nome))
+   +bars('Serviços por '+M,rank('serv',r=>[r.cod_servico_nacional,r.servico].filter(Boolean).join(' · ')))
+   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${int.format(l.length)} notas · ${brl.format(sum(l,'valor_servico'))} em serviços</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<p class="soft" style="margin-top:12px">Nota sem valor de ISS nem sempre é erro: é comum em MEI e em parte do Simples, que recolhem o imposto na guia do próprio regime.</p></div>`
+   +bars('Regime do prestador por '+M,rank('reg',r=>r.prestador_simples))
+   +`<div class="card bars"><div class="head"><h2>Tributos retidos nas notas</h2></div>${trib.map(x=>`<button disabled><span class="n">${x.name}</span><span class="v">${brl.format(x.v)}</span><i><i style="width:${x.v/tm*100}%"></i></i></button>`).join('')}</div>`;
+  table();
+}
+let series=[];
+function drawChart(){
+  const m=new Map;for(const r of view){const k=mon(r);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(r)}}
+  let ks=[...m.keys()].sort(),yr=false;
+  if(ks.length){const n=k=>+k.slice(0,4)*12+ +k.slice(5)-1,A=n(ks[0]),B=n(ks.at(-1));
+    if(B-A>=36){yr=true;const y=new Map;for(const[k,l]of m){const g=k.slice(0,4);y.set(g,(y.get(g)||[]).concat(l))}const a0=Math.floor(A/12),a1=Math.floor(B/12);series=Array.from({length:a1-a0+1},(_,i)=>{const k=String(a0+i);return{k,l:y.get(k)||[]}})}
+    else series=Array.from({length:B-A+1},(_,i)=>{const t=A+i,k=Math.floor(t/12)+'-'+two(t%12+1);return{k,l:m.get(k)||[]}})}else series=[];
+  for(const s of series)s.v=measure(s.l);
+  $('cT').textContent={valor_servico:'Valor dos serviços',valor_iss:'ISS nas notas',qtd:'Quantidade de notas'}[met()]+(yr?' por ano':' por mês');
+  $('cN').innerHTML='<thead><tr><td>Período</td><td class="num">Notas</td><td class="num">Serviços</td><td class="num">ISS</td></tr></thead><tbody>'+series.map(s=>`<tr><td>${mName(s.k)}</td><td class="num">${int.format(s.l.length)}</td><td class="num">${brl.format(sum(s.l,'valor_servico'))}</td><td class="num">${brl.format(sum(s.l,'valor_iss'))}</td></tr>`).join('')+'</tbody>';
+  paint();
+}
+function paint(){
+  const g=$('chart'),W=g.clientWidth||600,H=270,L=62,T=12,B=30,mx=Math.max(...series.map(s=>s.v),0);
+  if(!series.length||!mx){g.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Nada para mostrar com estes filtros</text>`;return}
+  const p=10**Math.floor(Math.log10(mx/4)),stp=Math.max(met()==='qtd'?1:0,[1,2,2.5,5,10].map(x=>x*p).find(x=>x*4>=mx&&(met()!=='qtd'||x>=1&&Number.isInteger(x)||x<1&&x*4>=mx))),n=Math.ceil(mx/stp),y=v=>H-B-v/(stp*n)*(H-B-T);
+  const w=(W-L)/series.length,bw=Math.max(2,Math.min(44,w-Math.max(2,w*.25))),ev=Math.ceil(56/w);let s='';
+  for(let i=0;i<=n;i++)s+=`<line x1="${L}" x2="${W}" y1="${y(i*stp)}" y2="${y(i*stp)}"/><text x="${L-8}" y="${y(i*stp)+4}" text-anchor="end">${kom.format(i*stp)}</text>`;
+  series.forEach((d,i)=>{const x=L+i*w+(w-bw)/2,h=H-B-y(d.v),r=Math.min(4,bw/2,h),top=y(d.v);
+    s+=`<g tabindex="0" role="button" data-i="${i}" aria-label="${mName(d.k)}: ${esc(fmt(d.v))}"><rect x="${L+i*w}" y="${T}" width="${w}" height="${H-T}" fill="transparent"/>${h>0?`<path class="b" d="M${x} ${H-B}V${top+r}Q${x} ${top} ${x+r} ${top}H${x+bw-r}Q${x+bw} ${top} ${x+bw} ${top+r}V${H-B}Z"/>`:''}${i%ev===0?`<text x="${L+i*w+w/2}" y="${H-9}" text-anchor="middle">${mName(d.k)}</text>`:''}</g>`});
+  g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s;
+}
+/* ---------- tabela ---------- */
+const br=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)+d.slice(10):'';
+const doc=s=>s.length===14?s.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/,'$1.$2.$3/$4-$5'):s.length===11?s.replace(/^(.{3})(.{3})(.{3})(.{2})$/,'$1.$2.$3-$4'):s;
+const show=(r,k)=>{const v=r[k],t=F[k][1];return v===null||v===''?'':t==='v'?brl.format(v):t==='p'?dec.format(v)+'%':t==='d'?br(v):k.endsWith('_doc')?doc(v):v};
+const PS=50;
+function table(){
+  const{k,d}=sort,num=isNum(k)||k==='numero',val=r=>num?(r[k]===''||r[k]===null?-Infinity:Number.isNaN(Number(r[k]))?Infinity:Number(r[k])):r[k];
+  view.sort((x,y)=>{const a=val(x),b=val(y);return(num?(a===b?0:a<b?-1:1):a.localeCompare(b,'pt-BR'))*d});rows()}
+function rows(){
+  const n=Math.max(1,Math.ceil(view.length/PS));page=Math.min(page,n-1);
+  $('tT').textContent=`Lista de notas (${int.format(view.length)})`;$('pg').textContent=`Página ${int.format(page+1)} de ${int.format(n)}`;$('prev').disabled=!page;$('next').disabled=page>=n-1;
+  $('tab').innerHTML='<thead><tr><th><button disabled>Nota</button></th>'+cols.map(k=>`<th class="${isNum(k)?'num':''}" aria-sort="${sort.k===k?(sort.d>0?'ascending':'descending'):'none'}"><button data-s="${k}">${F[k][0]}${sort.k===k?(sort.d>0?' ↑':' ↓'):''}</button></th>`).join('')+'</tr></thead><tbody>'
+   +view.slice(page*PS,page*PS+PS).map((r,i)=>`<tr><td><button data-r="${page*PS+i}">Abrir</button></td>${cols.map(k=>{const t=esc(show(r,k));return`<td class="${isNum(k)?'num':k==='situacao'&&!r.ativa?'canc':''}" title="${t}">${t}</td>`}).join('')}</tr>`).join('')+'</tbody>'}
+function detail(r){$('dT').textContent='Nota '+(r.numero||'sem número');$('dL').innerHTML=KEYS.filter(k=>show(r,k)!=='').map(k=>`<dt>${F[k][0]}</dt><dd>${esc(show(r,k))}</dd>`).join('');$('dlg').showModal()}
+function exportCSV(){
+  const cell=(r,k)=>{let v=r[k];if(v===null||v==='')return'';const t=F[k][1];
+    if(isNum(k))v=v.toFixed(2).replace('.',',');else if(t==='d')v=br(v);else if(t==='c'&&/^[0-9a-z]+$/i.test(v))v=`="${v}"`;else if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+    return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const txt='\ufeff'+[KEYS.join(';'),...view.map(r=>KEYS.map(k=>cell(r,k)).join(';'))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='notas_filtradas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+/* Excel de verdade (.xlsx), montado aqui mesmo: valores são números, datas são datas, códigos são texto */
+const crcT=Uint32Array.from({length:256},(_,n)=>{for(let k=8;k--;)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=u=>{let c=0xffffffff;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
+async function zip(files){
+  const te=new TextEncoder,out=[],dir=[];let off=0;
+  const head=(sig,cen,m,crc,cs,us,n)=>{const b=new DataView(new ArrayBuffer(cen?46:30));let p=0;const w2=v=>{b.setUint16(p,v,true);p+=2},w4=v=>{b.setUint32(p,v,true);p+=4};
+    w4(sig);if(cen)w2(20);w2(20);w2(0x800);w2(m);w2(0);w2(0x21);w4(crc);w4(cs);w4(us);w2(n);w2(0);if(cen){w2(0);w2(0);w2(0);w4(0);w4(off)}return b};
+  for(const[name,parts]of files){const n=te.encode(name),raw=new Uint8Array(await new Blob(parts).arrayBuffer());let data=raw,m=0;
+    try{data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());m=8}catch{}
+    const c=crc32(raw);out.push(head(0x04034b50,0,m,c,data.length,raw.length,n.length),n,data);dir.push(head(0x02014b50,1,m,c,data.length,raw.length,n.length),n);off+=30+n.length+data.length}
+  const size=dir.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...out,...dir,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const colX=i=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
+const xmlT=v=>String(v).slice(0,32767).toWellFormed?.().replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')??esc(v);
+function serial(d){const m=d.match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?$/);if(!m)return null;
+  const u=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)));return+m[1]>1900&&u.getUTCMonth()===m[2]-1&&u.getUTCDate()===+m[3]?(x=>m[4]?(Math.floor(x*1e9)+1)/1e9:x)(u/864e5+25569):null}
+function linhasX(rows){
+  const text=(ref,v,s)=>`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlT(v)}</t></is></c>`;
+  const L=KEYS.map((k,i)=>[k,colX(i),F[k][1]]);
+  return['<row r="1">'+L.map(([k,c])=>text(c+1,k,1)).join('')+'</row>',...rows.map((r,i)=>{const n=i+2;return`<row r="${n}">`+L.map(([k,c,t])=>{const v=r[k];if(v===null||v==='')return'';
+    if(t==='v'||t==='p')return`<c r="${c+n}" s="${t==='v'?2:3}"><v>${v}</v></c>`;
+    if(t==='d'){const d=serial(v);return d===null?text(c+n,br(v)||v,0):`<c r="${c+n}" s="${v.length>10?4:5}"><v>${d}</v></c>`}
+    return text(c+n,v,t==='c'?6:0)}).join('')+'</row>'})]}
+async function exportXLSX(){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/',S=M+'spreadsheetml/2006/main',O=M+'officeDocument/2006/relationships',P=M+'package/2006/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const uc=colX(KEYS.length-1),ul=view.length+1,fim=uc+ul,larg={v:16,p:12,d:17,c:21,t:32};
+  const files=[
+   ['[Content_Types].xml',[X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`]],
+   ['_rels/.rels',[X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`]],
+   ['xl/workbook.xml',[X+`<workbook xmlns="${S}" xmlns:r="${O}"><sheets><sheet name="Notas" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Notas!$A$1:$${uc}$${ul}</definedName></definedNames></workbook>`]],
+   ['xl/_rels/workbook.xml.rels',[X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`]],
+   ['xl/styles.xml',[X+`<styleSheet xmlns="${S}"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.00&quot;%&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy\\ hh:mm"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E4E8C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>${[4,164,165,166,49].map(n=>`<xf numFmtId="${n}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]],
+   ['xl/worksheets/sheet1.xml',[X+`<worksheet xmlns="${S}"><dimension ref="A1:${fim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${KEYS.map((k,i)=>`<col min="${i+1}" max="${i+1}" width="${k==='chave'?54:k==='grupo'||k==='numero'?12:larg[F[k][1]]}" customWidth="1"/>`).join('')}</cols><sheetData>`,...linhasX(view),`</sheetData><autoFilter ref="A1:${fim}"/></worksheet>`]]];
+  const a=document.createElement('a');a.href=URL.createObjectURL(await zip(files));a.download='notas_filtradas.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+
+/* ---------- dados fictícios ---------- */
+function demo(){
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+  const P=[['Oficina Modelo Ltda','ME/EPP'],['Ana Exemplo Fotografia','MEI'],['Construtora Fictícia SA','Não optante'],['Clínica Exemplo','ME/EPP'],['Transportes Amostra','ME/EPP'],['Consultoria Teste Ltda','Não optante']],S=[['140101','Manutenção de veículos'],['130301','Fotografia'],['070201','Execução de obras'],['040301','Clínicas e ambulatórios'],['160201','Transporte municipal'],['170101','Assessoria e consultoria']];
+  const out=[KEYS];
+  for(let i=1;i<=900;i++){const p=Math.floor(rnd()*6),fora=rnd()<.45,aqui=!fora||rnd()<.25,mei=P[p][1]==='MEI',v=Math.round((80+rnd()**4*9000)*100)/100,iss=mei?'':Math.round(v*3)/100,ret=!mei&&rnd()<.25,m=1+Math.floor(rnd()*12),dia=two(1+Math.floor(rnd()*28)),o={grupo:fora?'outras':'emitidas',situacao:rnd()<.04?'CANCELAMENTO':'ATIVA',numero:String(i),emissao:`${dia}/${two(m)}/2026 10:00`,competencia:`${dia}/${two(m)}/2026`,prestador_doc:String(11111111000100+p+(fora?50:0)),prestador_nome:P[p][0]+(fora?' (outra cidade)':''),prestador_simples:P[p][1],tomador_doc:String(22222222000100+i%9),tomador_nome:'Cliente fictício '+(i%9+1),cod_servico_nacional:S[p][0],servico:S[p][1],local_prestacao:aqui?'Cidade Exemplo':'Outra Cidade',municipio_incidencia:aqui?'Cidade Exemplo':'Outra Cidade',cod_ibge_incidencia:aqui?'9999999':'8888888',tributacao_iss:'Tributável',valor_servico:v,base_calculo_iss:mei?'':v,aliquota_iss:mei?'':3,valor_iss:iss,iss_retido_por:ret?'Tomador':'Não retido',iss_retido:ret?iss:'',total_retido:ret?iss:'',valor_liquido:ret?v-iss:v,descricao:'Nota fictícia para demonstração',chave:(fora?'8888888':'9999999')+String(i).padStart(43,'0')};
+    out.push(KEYS.map(k=>o[k]??''))}
+  load(out,'Dados fictícios de demonstração')}
+
+/* ---------- eventos ---------- */
+$('choose').onclick=$('swap').onclick=()=>$('pick').click();
+$('pick').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('on',t==='dragover');if(t==='drop')open(e.dataTransfer.files[0])});
+$('demo').onclick=demo;$('print').onclick=()=>print();$('clear').onclick=reset;
+for(const i of['fView','fSit','fMet'])$(i).onchange=draw;
+$('fDate').onchange=()=>{months();draw()};
+/* ao escolher o período, De já vem no começo dos 5 anos se houver nota mais antiga */
+$('fPer').onchange=()=>{const p=$('fPer').value;if(p==='livre'){const o=[...$('fFrom').options].slice(1).map(x=>x.value),i=o.findIndex(v=>v>=corte().slice(0,7));$('fFrom').value=perAntes==='5'&&i>0?o[i]:'';$('fTo').value=''}else perAntes=p;draw();if(p==='livre')$('fFrom').focus()};
+$('fFrom').onchange=$('fTo').onchange=e=>{const a=$('fFrom'),b=$('fTo');if(a.value&&b.value&&a.value>b.value)(e.target===a?b:a).value=e.target.value;draw()};
+let tm=0;$('fText').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){delete pickF[b.dataset.k];draw()}};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
+  if(g){$('fSit').value='ativa';delete pickF.ret;delete pickF.semiss;$('fView').value=g==='semiss'?'emitidas':'aqui';
+    if(g==='semiss')pickF.semiss={id:'1',name:''};else{const n=g==='fora'?'Não retido':'Tomador';pickF.ret={id:n,name:n}}draw();$('tT').scrollIntoView({block:'center'})}
+  else if(b.dataset.k){pickF[b.dataset.k]={id:b.dataset.id,name:b.dataset.n};draw();$('chips').scrollIntoView({block:'center'})}};
+const goM=e=>{const g=e.target.closest('g');if(!g)return;const k=series[g.dataset.i].k;$('tip').hidden=true;
+  const p=$('fPer'),lv=p.value==='livre';
+  if(k.length===4){const min=p.value==='5'?corte().slice(0,7):'',o=[...$('fFrom').options].map(x=>x.value).filter(v=>v.startsWith(k)&&v>=min);if(o.length){$('fFrom').value=o[0];$('fTo').value=o.at(-1);p.value='livre'}}
+  else if(lv&&$('fFrom').value===k&&$('fTo').value===k){$('fFrom').value=$('fTo').value='';p.value=perAntes}
+  else if([...$('fFrom').options].some(o=>o.value===k)){$('fFrom').value=$('fTo').value=k;p.value='livre'}draw()};
+$('chart').onclick=goM;$('chart').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goM(e)}};
+const tip=e=>{const g=e.target.closest('g'),t=$('tip');if(!g){t.hidden=true;return}const d=series[g.dataset.i],b=g.getBoundingClientRect();
+  t.innerHTML=`<b>${mName(d.k)}</b><br>${int.format(d.l.length)} notas<br>${brl.format(sum(d.l,'valor_servico'))} em serviços<br>${brl.format(sum(d.l,'valor_iss'))} de ISS`;t.hidden=false;
+  t.style.left=Math.max(8,Math.min(innerWidth-t.offsetWidth-8,b.left+b.width/2-t.offsetWidth/2))+'px';t.style.top=Math.max(8,b.top-t.offsetHeight+4)+'px'};
+$('chart').onpointermove=tip;$('chart').addEventListener('focusin',tip);$('chart').onpointerleave=()=>$('tip').hidden=true;$('chart').addEventListener('focusout',()=>$('tip').hidden=true);
+addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});
+$('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)detail(view[b.dataset.r]);
+  else if(b.dataset.s){const k=b.dataset.s;sort={k,d:sort.k===k?-sort.d:isNum(k)||F[k][1]==='d'?-1:1};page=0;table()}};
+$('prev').onclick=()=>{page--;rows()};$('next').onclick=()=>{page++;rows()};
+$('close').onclick=()=>$('dlg').close();$('export').onclick=()=>{exportCSV();$('baixar').open=false};
+$('exportX').onclick=async()=>{const b=$('exportX'),n=b.querySelector('b'),e=$('xErro');b.disabled=true;e.hidden=true;n.textContent='Montando o Excel...';await new Promise(r=>setTimeout(r,30));
+  try{await exportXLSX();$('baixar').open=false}catch{e.hidden=false;e.textContent='Não consegui montar o arquivo do Excel. Baixe em CSV ou filtre menos notas.'}finally{b.disabled=false;n.textContent='Excel (.xlsx)'}};
+$('cols').innerHTML=KEYS.map(k=>`<label><input type="checkbox" value="${k}" ${cols.includes(k)?'checked':''}>${F[k][0]}</label>`).join('');
+$('cols').onchange=()=>{const on=new Set([...$('cols').querySelectorAll(':checked')].map(x=>x.value));cols=KEYS.filter(k=>on.has(k));try{localStorage.setItem('painel_colunas',JSON.stringify(cols))}catch{}rows()};
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w&&w!==lw){lw=w;paint()}});ro.observe($('chart'));
+}
+</script>
+<script>
+/* Somente apresentação: não lê nem altera os dados do painel. */
+{
+/* Tema: segue o sistema até a pessoa escolher. A escolha é gravada em três lugares, com a hora,
+   porque em arquivo local o localStorage às vezes volta vazio; vale sempre a escolha mais recente. */
+const root=document.documentElement,bt=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
+const K='painel_tema',H='painel_tema_em',valid=t=>t==='dark'||t==='light';
+const areas=[()=>localStorage,()=>sessionStorage];
+let when=-1,clicked=false;
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const label=()=>{bt.setAttribute('aria-pressed',dark());bt.title=dark()?'Mudar para o modo claro':'Mudar para o modo escuro'};
+const read=a=>{try{const s=a(),t=s.getItem(K);return valid(t)?{t,at:+s.getItem(H)||0}:null}catch{return null}};
+const save=()=>{for(const a of areas)try{const s=a();s.setItem(K,root.dataset.theme);s.setItem(H,when)}catch{}};
+const adopt=c=>{if(!c||!valid(c.t)||!(c.at>when))return false;when=c.at;root.dataset.theme=c.t;label();return true};
+/* IndexedDB: put grava; sem put, entrega a escolha guardada (ou nada). Falha em silêncio se estiver bloqueado. */
+const base=(put,done)=>{try{
+  const q=indexedDB.open(K,1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('k');
+  q.onerror=e=>{e.preventDefault();done?.()};
+  q.onsuccess=()=>{const db=q.result;db.onversionchange=()=>db.close();try{
+    const x=db.transaction('k',put?'readwrite':'readonly',put?{durability:'strict'}:{}),s=x.objectStore('k'),r=put?s.put(put,'tema'):s.get('tema');
+    x.oncomplete=()=>{db.close();done?.(r.result)};x.onabort=()=>{db.close();done?.()};x.onerror=e=>e.preventDefault();
+  }catch{db.close();done?.()}};
+}catch{done?.()}};
+const store=()=>{save();base({t:root.dataset.theme,at:when})};
+
+for(const a of areas)adopt(read(a));
+if(when>=0)save();label();
+base(null,c=>{if(clicked)return;if(adopt(c))save();else if(when>=0&&c?.at!==when)store()});
+
+bt.addEventListener('click',e=>{
+  /* o segundo toque de um clique duplo sobre o lado já escolhido não desfaz a escolha */
+  if(e.detail>1&&e.target.closest?.(dark()?'.dk':'.lt'))return;
+  clicked=true;when=Math.max(Date.now(),when+1);root.dataset.theme=dark()?'light':'dark';label();store()});
+addEventListener('storage',e=>{if(e.key===H)adopt(read(areas[0]))});
+mq.addEventListener('change',label);
+}
+{
+/* Lista de notas: rolagem, foco, menu de colunas e destaque da coluna ordenada */
+const $=i=>document.getElementById(i),list=$('list'),tab=$('tab'),msg=$('msg'),bar=document.querySelector('.consulta');
+new MutationObserver(()=>msg.classList.toggle('busy',msg.textContent.startsWith('Lendo'))).observe(msg,{childList:true});
+
+/* altura da barra de filtros fixa, usada em css/70 */
+/* top negativo = em tela pequena so a etiqueta fica presa */
+const medir=()=>{if(!bar||$('app').hidden)return;const c=getComputedStyle(bar),h=c.position==='sticky'?bar.getBoundingClientRect().height+(parseFloat(c.top)||0):0;document.documentElement.style.setProperty('--barra',Math.max(0,Math.round(h))+'px')};
+if(bar)new ResizeObserver(medir).observe(bar);addEventListener('resize',medir);
+
+/* "conferir": a barra pode ter crescido com a etiqueta do filtro; mede de novo e repete a rolagem */
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-go]'))return;medir();list.scrollLeft=0;$('tT').scrollIntoView({block:'center'});if(document.activeElement===document.body)list.focus({preventScroll:true})});
+
+/* outra página, outra ordem ou outro filtro: a lista volta ao começo */
+for(const[i,o]of[['prev','next'],['next','prev']])$(i).addEventListener('click',()=>{list.scrollTop=0;if($(i).disabled)$(o).focus({preventScroll:true})});
+new MutationObserver(()=>{list.scrollTop=0}).observe($('kpis'),{childList:true});
+list.addEventListener('click',e=>{const k=e.target.closest?.('[data-s]')?.dataset.s;if(!k)return;list.scrollTop=0;tab.querySelector(`[data-s="${k}"]`)?.focus({preventScroll:true})});
+
+/* fundo suave na coluna ordenada */
+if(document.adoptedStyleSheets){const s=new CSSStyleSheet;document.adoptedStyleSheets=[...document.adoptedStyleSheets,s];
+  const pintar=()=>{const n=[...tab.querySelectorAll('th')].findIndex(t=>/^(a|de)scending$/.test(t.ariaSort))+1;s.replaceSync(n?`@media screen{#tab tbody td:nth-child(${n}){background:color-mix(in srgb,var(--blue-soft) 60%,var(--paper))}}@media(hover:hover){#tab tbody tr:hover td:nth-child(${n}){background:var(--tint)}}`:'')};
+  new MutationObserver(pintar).observe(tab,{childList:true});pintar()}
+
+/* menus de colunas e de baixar: fecham com Esc, clique fora ou quando o foco sai */
+for(const menu of document.querySelectorAll('.tablebox details')){
+  menu.addEventListener('toggle',()=>{if(menu.open)menu.querySelector('.menu').scrollIntoView({block:'nearest'})});
+  document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false});
+  menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}})}
+
+/* teclado: o titulo ou o botao em foco nunca fica atras da coluna fixa nem cortado na borda */
+list.addEventListener('focusin',e=>{const c=e.target.closest('th,td');if(!c||c.cellIndex<1)return;const fixa=c.parentElement.cells[0].getBoundingClientRect().right,a=list.getBoundingClientRect(),r=c.getBoundingClientRect(),fim=a.left+list.clientWidth;
+  if(r.left<fixa)list.scrollLeft-=fixa-r.left+4;else if(r.right>fim)list.scrollLeft+=Math.min(r.right-fim+4,r.left-fixa)});
+}
+{
+/* Nota aberta: conta quantos campos longos ela tem no fim (descricao, chave, arquivo) */
+const d=document.getElementById('dL'),longos=new Set(['Descrição','Chave de acesso','Arquivo XML']);
+new MutationObserver(()=>{let n=0;for(const t of [...d.querySelectorAll('dt')].reverse()){if(!longos.has(t.textContent))break;n++}d.dataset.fim=n}).observe(d,{childList:true});
+}
+</script>
+</body>
+</html>

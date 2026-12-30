@@ -1,0 +1,22 @@
+# NUNCA subir: certificados e senhas
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+.env
+
+# NUNCA subir: notas fiscais têm sigilo fiscal
+notas_baixadas/
+*.csv
+*.xls
+*.xlsx
+*.xml
+*.pdf
+progresso.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
