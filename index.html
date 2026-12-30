@@ -961,6 +961,8 @@ details[open]>summary::after{transform:scaleY(-1)}
 /* fim */
 @media(max-width:700px){:is(#obr,#irr) .head:has([id^=ex2B_]:not([hidden])) button{flex-basis:40%}}
 @media print{.ex1-bar .soft{display:none}.ex1-cx input:not(:checked){visibility:hidden}}
+/* fix2 */
+@media print{.ex2Pe{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -1399,7 +1401,7 @@ const ex1Ler=n=>{try{const x=JSON.parse(localStorage.getItem(n));return x&&typeo
 let ex1C=ex1Ler('painel_conferidas'),ex1A=ex1Ler('painel_aq_nota'),ex1TemA=Object.keys(ex1A).length>0;
 const ex1Visto=new WeakSet,ex1Esc={o:false,i:false};
 const ex1H=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
-const ex1K=r=>r.chave||[r.prestador_doc,r.tomador_doc,r.numero,r.competencia,r.emissao,cent(r.valor_servico)].join('|');
+const ex1K=r=>/^\d{44,}$/.test(r.chave)?r.chave:[...(r.chave?[r.chave]:[]),r.prestador_doc,r.tomador_doc,r.numero,r.competencia,r.emissao,cent(r.valor_servico)].join('|');
 /* grava nos dois: em arquivo local o localStorage às vezes perde a última gravação. Apagada vira '' no banco, para não voltar */
 let ex1SemL=false,ex1SemB=false;
 const ex1Banco=f=>{const nao=()=>{ex1SemB=true};try{const q=indexedDB.open('painel_marcas',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=e=>{e.preventDefault();nao()};
@@ -1444,7 +1446,7 @@ const ENTID=/^(sindicato|associacao|assoc|federacao|confederacao|cooperativa|coo
 const PUB=/\b(prefeitura|municipio|camara (municipal|dos vereadores|de vereadores)|fundo (mun|est|nac)\w*|fundacao (municipal|estadual|universidade federal)|instituto (municipal|de previdencia|federal|estadual)|servico autonomo|saae|autarquia|secretaria (mun\w*|de estado|estadual|da receita)|departamento (nacional|estadual|municipal)|dnit|dpto nacional|universidade (federal|estadual)|tribunal (de|regional|superior|federal)|justica (federal|do trabalho|eleitoral|estadual)|assembleia legislativa|ministerio publico|defensoria publica|policia (militar|civil|federal|rodoviaria)|receita federal|inss|incra|ibama|funasa|consorcio (publico|intermunicipal)|escola (municipal|estadual)|superintendencia (regional|federal|estadual)|comando d[aeo]|exercito brasileiro)\b|^(estado d[aeo]|governo d[aeo]|der|uniao federal)\b|^ministerio d[aeo]s? (saude|educacao|fazenda|justica|defesa|economia|trabalho|agricultura|cultura|turismo|esporte|cidades|transportes|infraestrutura|minas|meio|previdencia|desenvolvimento|integracao|planejamento|gestao|ciencia|comunicacoes)\b/;
 const FED=/\b(federal|nacional|ministerio|dnit|inss|incra|ibama|funasa|exercito|comando|uniao)\b/;
 const memo=f=>{let m=new Map,b=null;return r=>{if(b!==R){b=R;m=new Map}const k=r.tomador_nome;if(!m.has(k))m.set(k,f(r));return m.get(k)}};
-const ehPublico=memo(r=>testaOrgao(r)||(n=>PUB.test(n)&&!ENTID.test(n)&&!EMPR.test(n))(limpo(r.tomador_nome)));
+const pubNome=memo(r=>testaOrgao(r)||(n=>PUB.test(n)&&!ENTID.test(n)&&!EMPR.test(n))(limpo(r.tomador_nome)));
 /* órgão do município: nome de órgão público municipal que cita a cidade, ou que não cita cidade nenhuma */
 const ORG=/\b(prefeitura|municipio|camara (municipal|d[eo]s? vereadores)|fundo (mun\w*|d[aeo])|fundacao municipal|departamento municipal|secretaria mun\w*|instituto (municipal|de previdencia)|servico autonomo|saae|autarquia)\b/;
 const GEN=new Set('prefeitura municipio municipal municipais mun camara vereadores fundo fundacao departamento instituto previdencia previdenciario servico servicos autonomo agua esgoto saae autarquia saude assistencia social educacao ensino cultura meio ambiente infancia adolescencia crianca adolescente direitos secretaria idoso idosa pessoa deficiencia habitacao interesse turismo esporte esportes lazer transito transporte transportes defesa civil servidor servidores publico publicos publica obras fazenda financas administracao agricultura desenvolvimento rural urbano economico mulher juventude fundeb saneamento basico basica manutencao valorizacao profissionais iluminacao limpeza protecao seguranca alimentar mg de do da dos das e a o ao para em'.split(' '));
@@ -1453,7 +1455,10 @@ const citaCidade=(n,c)=>{let i=-1;while((i=(' '+n+' ').indexOf(' '+c+' ',i+1))>=
 const testaOrgao=r=>{const n=limpo(r.tomador_nome),c=limpo(temIncid?cidade:'');if(ENTID.test(n)||EMPR.test(n))return false;
   if(!ORG.test(n))return!!c&&/^secretaria d[aeo] (?!estado)/.test(n)&&citaCidade(n,c);
   return!c||citaCidade(n,c)||n.split(' ').every(w=>/^\d*$/.test(w)||GEN.has(w))};
-const ehOrgao=memo(testaOrgao);
+const orgNome=memo(testaOrgao);
+let orgDe=null,orgDocs=null;
+const ehPublico=r=>ehOrgao(r)||pubNome(r);
+const ehOrgao=r=>{if(orgDe!==R){orgDe=R;orgDocs=new Set;for(const x of R)if(x.tomador_doc.length>11&&orgNome(x))orgDocs.add(x.tomador_doc)}return orgNome(r)||orgDocs.has(r.tomador_doc)};
 /* fora da conta: mesmas categorias da ferramenta Apuração de Retenção de IR */
 function foraIR(r){
   if(r.prestador_doc.replace(/\D/g,'').length===11)return'Pessoa física (tabela própria)';
@@ -1529,16 +1534,18 @@ function xlsxIR(){
 
 /* ---------- dados fictícios ---------- */
 {
-const q=i=>document.getElementById(i),TRIB=[['iss_retido','ISS'],['irrf_retido','IRRF'],['inss_retido','INSS'],['csll_retida','CSLL'],['pis_retido','PIS'],['cofins_retida','COFINS']];
+const foraISS=r=>!!ibge&&!!r.cod_ibge_incidencia&&!r.aqui;
+const q=i=>document.getElementById(i),TRIB=[['iss_retido','ISS daqui',r=>!foraISS(r)],['iss_retido','ISS de outra cidade',foraISS],['irrf_retido','IRRF'],['inss_retido','INSS'],['csll_retida','CSLL'],['pis_retido','PIS'],['cofins_retida','COFINS']];
+const vt=(r,[k,,f])=>!f||f(r)?r[k]:null;
 let linhas=[],vis=[],aberta=null;
 const mes=r=>(r.competencia||r.emissao||'').slice(0,7),mm=m=>m?mName(m):'Sem data',rs=c=>brl.format(c/100);
 const soma=v=>v.reduce((s,c)=>s+c,0);
 /* uma linha por mês e órgão, em centavos */
 function juntar(){
   const g=new Map,nomes=new Map;
-  for(const r of baseF){if(!r.ativa||!ehOrgao(r))continue;const v=TRIB.map(([k])=>cent(r[k]));if(!v.some(Boolean)&&!cent(r.total_retido))continue;
+  for(const r of baseF){if(!r.ativa||!ehOrgao(r))continue;const v=TRIB.map(x=>cent(vt(r,x)));if(!v.some(Boolean)&&!cent(r.total_retido))continue;
     const o=TM(r),m=mes(r),k=m+'\n'+o;if(!nomes.has(o))nomes.set(o,[r.tomador_nome,r.tomador_doc]);
-    let x=g.get(k);if(!x)g.set(k,x={m,o,nome:nomes.get(o)[0],doc:nomes.get(o)[1],v:[0,0,0,0,0,0],notas:[]});
+    let x=g.get(k);if(!x)g.set(k,x={m,o,nome:nomes.get(o)[0],doc:nomes.get(o)[1],v:TRIB.map(()=>0),notas:[]});
     v.forEach((c,i)=>x.v[i]+=c);x.notas.push(r)}
   linhas=[...g.values()].sort((a,b)=>b.m.localeCompare(a.m)||a.nome.localeCompare(b.nome));
   return[...nomes].sort((a,b)=>a[1][0].localeCompare(b[1][0]))}
@@ -1550,21 +1557,22 @@ function mostrar(){
   q('ex3F').textContent=[cidade,um?'Órgão: '+q('ex3Q').selectedOptions[0].text:'Todos os órgãos do município',...filtrosTxt(),
     'Só notas ativas com retenção em que um órgão do município é o tomador; “Quais notas” e “Situação” não valem aqui',
     $('fDate').value!=='competencia'&&'O período filtra pela emissão: os meses das pontas podem ficar incompletos',
+    vis.some(x=>x.notas.some(r=>cent(r.iss_retido)&&(!ibge||!r.cod_ibge_incidencia)))&&'Há ISS sem cidade informada, contado como daqui: confira',
     parcial&&vis.some(x=>x.m===parcial)&&`${mm(parcial)} pode estar incompleto: o período começa em ${br(corte())}`].filter(Boolean).join(' · ')+'.';
-  q('ex3M').innerHTML=!vis.length?'<p class="vazio">'+(R.some(r=>['total_retido',...TRIB.map(x=>x[0])].some(k=>r[k]!==null&&r[k]!==''))?'Nenhuma retenção informada em notas de órgãos do município com estes filtros.':'Esta planilha não tem as colunas de retenção.')+'</p>':`<table><thead><tr><th>Mês</th>${um?'':'<th>Órgão</th>'}<th class="num">Notas</th>${cab}<th class="num">ISS + IRRF</th></tr></thead><tbody>${vis.map((x,i)=>`<tr><td><button type="button" data-ex3m="${i}" aria-expanded="false" title="Ver as notas">${mm(x.m)}</button></td>${um?'':`<td class="emp">${esc(x.nome||doc(x.doc))}</td>`}<td class="num">${int.format(x.notas.length)}</td>${x.v.map(v=>num(v)).join('')}${num(x.v[0]+x.v[1],1)}</tr>`).join('')}</tbody><tfoot><tr><td${um?'':' colspan="2"'}>Total informado</td><td class="num">${int.format(soma(vis.map(x=>x.notas.length)))}</td>${tot.map(v=>num(v)).join('')}${num(tot[0]+tot[1])}</tr></tfoot></table>`;
+  q('ex3M').innerHTML=!vis.length?'<p class="vazio">'+(R.some(r=>['total_retido',...TRIB.map(x=>x[0])].some(k=>r[k]!==null&&r[k]!==''))?'Nenhuma retenção informada em notas de órgãos do município com estes filtros.':'Esta planilha não tem as colunas de retenção.')+'</p>':`<table><thead><tr><th>Mês</th>${um?'':'<th>Órgão</th>'}<th class="num">Notas</th>${cab}<th class="num">Do município</th></tr></thead><tbody>${vis.map((x,i)=>`<tr><td><button type="button" data-ex3m="${i}" aria-expanded="false" title="Ver as notas">${mm(x.m)}</button></td>${um?'':`<td class="emp">${esc(x.nome||doc(x.doc))}</td>`}<td class="num">${int.format(x.notas.length)}</td>${x.v.map(v=>num(v)).join('')}${num(x.v[0]+x.v[2],1)}</tr>`).join('')}</tbody><tfoot><tr><td${um?'':' colspan="2"'}>Total informado</td><td class="num">${int.format(soma(vis.map(x=>x.notas.length)))}</td>${tot.map(v=>num(v)).join('')}${num(tot[0]+tot[2])}</tr></tfoot></table>`;
   q('ex3X').disabled=!vis.length}
 function notas(i){
   const x=vis[i],bs=q('ex3M').querySelectorAll('[data-ex3m]');aberta=x;
   bs.forEach((b,j)=>{b.setAttribute('aria-expanded',j===i);b.closest('tr').classList.toggle('ex3on',j===i)});
-  q('ex3N').innerHTML=`<h3 tabindex="-1">Notas de ${mm(x.m)} · ${esc(x.nome||doc(x.doc))} (${int.format(x.notas.length)})</h3><div class="rol"><table><thead><tr><th>Nota</th><th>Prestador</th><th class="num">Serviço</th>${TRIB.map(t=>`<th class="num">${t[1]}</th>`).join('')}<th class="num">Total retido</th><th class="num">Líquido</th></tr></thead><tbody>${x.notas.slice(0,MAXL).map((r,j)=>`<tr><td><button type="button" data-ex3n="${j}" title="Abrir a nota">${esc(r.numero||'Abrir')}</button></td><td class="emp">${esc(r.prestador_nome)}</td>${num(cent(r.valor_servico))}${TRIB.map(([k])=>num(cent(r[k]))).join('')}${num(cent(r.total_retido))}${num(cent(r.valor_liquido))}</tr>`).join('')}</tbody></table></div>`+resto(x.notas.length);
+  q('ex3N').innerHTML=`<h3 tabindex="-1">Notas de ${mm(x.m)} · ${esc(x.nome||doc(x.doc))} (${int.format(x.notas.length)})</h3><div class="rol"><table><thead><tr><th>Nota</th><th>Prestador</th><th class="num">Serviço</th>${TRIB.map(t=>`<th class="num">${t[1]}</th>`).join('')}<th class="num">Total retido</th><th class="num">Líquido</th></tr></thead><tbody>${x.notas.slice(0,MAXL).map((r,j)=>`<tr><td><button type="button" data-ex3n="${j}" title="Abrir a nota">${esc(r.numero||'Abrir')}</button></td><td class="emp">${esc(r.prestador_nome)}</td>${num(cent(r.valor_servico))}${TRIB.map(x=>num(cent(vt(r,x)))).join('')}${num(cent(r.total_retido))}${num(cent(r.valor_liquido))}</tr>`).join('')}</tbody></table></div>`+resto(x.notas.length);
   const h=q('ex3N').querySelector('h3');h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}
 function xlsx(){
   const aba=(n,c,r)=>({n,h:c.map(x=>x[0]),t:c.map(x=>x[1]),w:c.map(x=>x[2]||Math.max(largX[x[1]],x[0].length+4)),r});
   const org=[['Mês','c',10],['CNPJ do órgão','c'],['Órgão','t',40]],io=x=>[mm(x.m),x.doc,x.nome],val=c=>c===null||c===undefined||c===''?null:cent(c)/100;
   return baixarX([
-   aba('Por mês',[...org,['Notas','i'],...TRIB.map(t=>[t[1]+' informado','v']),['ISS + IRRF','v']],vis.map(x=>[...io(x),x.notas.length,...x.v.map(c=>c/100),(x.v[0]+x.v[1])/100])),
-   aba('Notas',[...org,['Número','c',14],['Competência','d'],['Emissão','d'],['CNPJ/CPF do prestador','c'],['Prestador','t',40],['Valor do serviço','v'],...TRIB.map(t=>[t[1]+' informado','v']),['Total retido na nota','v'],['Valor líquido','v'],['Chave de acesso','c',54]],vis.flatMap(x=>x.notas.map(r=>[...io(x),r.numero,r.competencia,r.emissao,r.prestador_doc,r.prestador_nome,val(r.valor_servico),...TRIB.map(([k])=>val(r[k])),val(r.total_retido),val(r.valor_liquido),r.chave]))),
-   aba('Critérios',[['Como foi feito','t',110]],['Informado nas notas, por competência. Não é o que foi pago nem recolhido: confira com os pagamentos.','Só notas ativas, com alguma retenção, em que um órgão do município é o tomador. Nada é recalculado.','Mês pela competência; sem competência, pela emissão. A guia do IRRF segue a data do pagamento, que a nota não informa.','ISS e IRRF retidos por órgão do município ficam no município. INSS, CSLL, PIS e COFINS são da União.',q('ex3F').textContent].map(x=>[x]))
+   aba('Por mês',[...org,['Notas','i'],...TRIB.map(t=>[t[1]+' informado','v']),['Do município (ISS daqui + IRRF)','v']],vis.map(x=>[...io(x),x.notas.length,...x.v.map(c=>c/100),(x.v[0]+x.v[2])/100])),
+   aba('Notas',[...org,['Número','c',14],['Competência','d'],['Emissão','d'],['CNPJ/CPF do prestador','c'],['Prestador','t',40],['Valor do serviço','v'],...TRIB.map(t=>[t[1]+' informado','v']),['Total retido na nota','v'],['Valor líquido','v'],['Chave de acesso','c',54]],vis.flatMap(x=>x.notas.map(r=>[...io(x),r.numero,r.competencia,r.emissao,r.prestador_doc,r.prestador_nome,val(r.valor_servico),...TRIB.map(x=>val(vt(r,x))),val(r.total_retido),val(r.valor_liquido),r.chave]))),
+   aba('Critérios',[['Como foi feito','t',110]],['Informado nas notas, por competência. Não é o que foi pago nem recolhido: confira com os pagamentos.','Só notas ativas, com alguma retenção, em que um órgão do município é o tomador. Nada é recalculado.','Mês pela competência; sem competência, pela emissão. A guia do IRRF segue a data do pagamento, que a nota não informa.','Do município = ISS devido aqui + IRRF. ISS de outra cidade é devido ao município informado na nota. INSS, CSLL, PIS e COFINS são da União.',q('ex3F').textContent].map(x=>[x]))
   ],'retencoes_por_mes.xlsx')}
 const d=q('ex3D');
 q('ex3B').onclick=()=>{const orgs=juntar();q('ex3Q').innerHTML=`<option value="">Todos (${orgs.length})</option>`+orgs.map(([k,[n,dc]])=>`<option value="${esc(k)}">${esc((n||k)+(dc?' · '+doc(dc):''))}</option>`).join('');mostrar();d.showModal();d.scrollTop=0;deitada(d)};
@@ -1682,10 +1690,10 @@ const td=(v,num=1)=>`<td${num?' class="num"':''}>${v}</td>`;
 const nota=(cels,n,pe)=>`<tbody><tr>${cels}</tr><tr class="ex2Ch"><td colspan="${n}">Chave: <span>${esc(pe.chave||'não informada')}</span>${pe.obs?' · '+esc(pe.obs):''}</td></tr></tbody>`;
 const campos=l=>'<dl class="ex2Id">'+l.filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>';
 function obras(){
-  const l=ob.men,cols=[['Nota'],['Emissão'],['Competência'],['Contratante'],['Valor do serviço',1],['Base de cálculo',1],['Dedução declarada',1],['Diferença',1],['Alíquota',1],['ISS sobre a diferença',1]];
+  const l=ob.men,cD=l.some(x=>x.desc),cB=l.some(x=>x.bm),cols=[['Nota'],['Emissão'],['Competência'],['Contratante'],['Valor do serviço',1],['Base de cálculo',1],...(cD?[['Desconto',1]]:[]),...(cB?[['Benefício municipal',1]]:[]),['Dedução declarada',1],['Diferença',1],['Alíquota',1],['ISS sobre a diferença',1]];
   return{l,resumo:[['Notas com diferença',int.format(l.length)],['Valor do serviço',brl.format(soma(l,x=>x.r.valor_servico))],['Base de cálculo',brl.format(soma(l,x=>x.r.base_calculo_iss))],['Diferença',brl.format(ob.total)],['ISS sobre a diferença (estimativa)',brl.format(ob.iss)]],
   aviso:[ob.semAliq&&nn(ob.semAliq,'nota sem alíquota ficou fora do ISS estimado.','notas sem alíquota ficaram fora do ISS estimado.'),ob.mai&&nn(ob.mai,'nota com base maior que o valor do serviço não está nesta folha.','notas com base maior que o valor do serviço não estão nesta folha.')],
-  corpo:`<h3>Notas com diferença</h3><div class="ex2Rol"><table>${th(cols)}${l.map(x=>{const r=x.r,g=G7[x.s];return nota(td(esc(r.numero||'sem número'),0)+td(dia(r.emissao),0)+td(dia(r.competencia),0)+td(esc(r.tomador_nome||doc(r.tomador_doc)||'Não informado'),0)+td(brl.format(r.valor_servico))+td(brl.format(r.base_calculo_iss))+td(x.ded?brl.format(x.ded):'')+td('<b>'+brl.format(x.d)+'</b>')+td(r.aliquota_iss===null?'':dec.format(r.aliquota_iss)+'%')+td(x.iss===null?'':brl.format(x.iss)),cols.length,{chave:r.chave,obs:'Subitem '+g[0]+(g[2]?'':' *')})}).join('')}</table></div>`,
+  corpo:`<h3>Notas com diferença</h3><div class="ex2Rol"><table>${th(cols)}${l.map(x=>{const r=x.r,g=G7[x.s];return nota(td(esc(r.numero||'sem número'),0)+td(dia(r.emissao),0)+td(dia(r.competencia),0)+td(esc(r.tomador_nome||doc(r.tomador_doc)||'Não informado'),0)+td(brl.format(r.valor_servico))+td(brl.format(r.base_calculo_iss))+(cD?td(x.desc?brl.format(x.desc):''):'')+(cB?td(x.bm?brl.format(x.bm):''):'')+td(x.ded?brl.format(x.ded):'')+td('<b>'+brl.format(x.d)+'</b>')+td(r.aliquota_iss===null?'':dec.format(r.aliquota_iss)+'%')+td(x.iss===null?'':brl.format(x.iss)),cols.length,{chave:r.chave,obs:'Subitem '+g[0]+(g[2]?'':' *')})}).join('')}</table></div>`,
   pedir:['Notas fiscais dos materiais aplicados na obra','Contrato e aditivos','Boletins de medição'],crit:CRIT}}
 function irrf(){
   const l=ir.dif.filter(x=>ehOrgao(x.r)),fora=ir.dif.length-l.length,m=new Map;
@@ -1694,7 +1702,7 @@ function irrf(){
   const f=l=>soma(l,x=>x.d>0?x.d:0),a=l=>soma(l,x=>x.d<0?-x.d:0);
   return{l,resumo:[['Notas com diferença',int.format(l.length)],['Retido a menos pelas notas',brl.format(f(l))],['Retido a mais (não compensa)',brl.format(a(l))]],aviso:[fora&&nn(fora,'nota com outro contratante ficou fora: o imposto não é do município.','notas com outros contratantes ficaram fora: o imposto não é do município.')],
   corpo:[...m.values()].map(g=>{const r=g[0].r,tipo='Órgão do município';
-    return`<h3>Quem pagou: ${esc(r.tomador_nome||'Não informado')}${r.tomador_doc?' · '+esc(doc(r.tomador_doc)):''}</h3><p class="ex2Sub">${tipo}. Retido a menos pelas notas: ${brl.format(f(g))}. Retido a mais ${brl.format(a(g))}.</p><div class="ex2Rol"><table>${th(cols)}${g.map(x=>{const r=x.r,q=r.competencia||r.emissao;return nota(td(esc(r.numero||'sem número'),0)+td(dia(r.emissao),0)+td(dia(r.competencia),0)+td(brl.format(r.valor_servico))+td(brl.format(x.base))+td(x.sn?'Simples':pc(x.aq))+td(brl.format(x.dev))+td(brl.format(x.ret))+td(x.d>0?'<b>'+brl.format(x.d)+'</b>':'')+td(x.d<0?brl.format(-x.d):''),cols.length,{chave:r.chave,obs:[x.c&&'Subitem '+subT(x.c),!x.sn&&(aqNota.has(r)||x.k in aqServ)&&'Alíquota escolhida na conferência (sugerida: '+pc(sugerida(x.k)[0])+')',!x.sn&&sugerida(x.k)[1]&&'Confirme a alíquota: '+sugerida(x.k)[1],ehOrgao(r)&&q&&q.slice(0,10)<DESDE&&'Anterior a 27/06/2023, quando os municípios entraram na regra'].filter(Boolean).join(' · ')})}).join('')}</table></div>`}).join(''),
+    return`<h3>Quem pagou: ${esc(r.tomador_nome||'Não informado')}${r.tomador_doc?' · '+esc(doc(r.tomador_doc)):''}</h3><p class="ex2Sub">${tipo}. Retido a menos pelas notas: ${brl.format(f(g))}. Retido a mais ${brl.format(a(g))}.</p><div class="ex2Rol"><table>${th(cols)}${g.map(x=>{const r=x.r,q=r.competencia||r.emissao;return nota(td(esc(r.numero||'sem número'),0)+td(dia(r.emissao),0)+td(dia(r.competencia),0)+td(brl.format(r.valor_servico))+td(brl.format(x.base))+td(x.sn?'Simples':pc(x.aq))+td(brl.format(x.dev))+td(brl.format(x.ret))+td(x.d>0?'<b>'+brl.format(x.d)+'</b>':'')+td(x.d<0?brl.format(-x.d):''),cols.length,{chave:r.chave,obs:[x.c&&'Subitem '+subT(x.c),x.disp&&'Retenção dispensada (até R$ 10,00): só o que passou do imposto calculado conta como “a mais”',!x.sn&&(aqNota.has(r)||x.k in aqServ)&&'Alíquota escolhida na conferência (sugerida: '+pc(sugerida(x.k)[0])+')',!x.sn&&sugerida(x.k)[1]&&'Confirme a alíquota: '+sugerida(x.k)[1],ehOrgao(r)&&q&&q.slice(0,10)<DESDE&&'Anterior a 27/06/2023, quando os municípios entraram na regra'].filter(Boolean).join(' · ')})}).join('')}</table></div>`}).join(''),
   pedir:['Empenho e comprovante de pagamento de cada nota','Guia ou registro do IRRF retido no pagamento','Contrato (e prova de fornecimento de materiais, se houver)'],crit:[...CRITIR.slice(0,2),'O regime e o valor retido são os que estão na nota. A retenção pode ter sido feita no pagamento sem aparecer na nota.']}}
 function abrir(tipo){
   const o=tipo==='obr',x=o?obras():irrf();if(!x.l.length)return;const r=x.l[0].r;
@@ -1703,8 +1711,8 @@ function abrir(tipo){
    +`<p class="ex2Sub">Recorte: ${esc($(o?'oF':'iF').textContent)}. Folha montada em ${new Date().toLocaleDateString('pt-BR')}.</p><h3>Resumo</h3>`+campos(x.resumo)
    +x.aviso.filter(Boolean).map(a=>`<p class="ex2Sub">${a}</p>`).join('')+x.corpo
    +`<h3>${o?'O que apresentar':'O que conferir com quem pagou'}</h3><ul>${x.pedir.map(p=>`<li>${p}</li>`).join('')}</ul>`
-   +`<h3>Critérios</h3><div class="ex2Crit">${x.crit.map(c=>`<p>${c}</p>`).join('')}</div>`
-   +'<div class="ex2Fim"><p>Nº do processo</p><p>Data</p><p>Responsável pela conferência</p><p>Assinatura</p></div>';
+   +`<div class="ex2Pe"><h3>Critérios</h3><div class="ex2Crit">${x.crit.map(c=>`<p>${c}</p>`).join('')}</div>`
+   +'<div class="ex2Fim"><p>Nº do processo</p><p>Data</p><p>Responsável pela conferência</p><p>Assinatura</p></div></div>';
   /* folha em pé; o relatório por baixo é deitado, então esta regra entra depois e sai ao fechar */
   const s=document.createElement('style');s.textContent='@page{size:A4 portrait;margin:12mm}';document.head.append(s);d.addEventListener('close',()=>s.remove(),{once:true});
   d.showModal();d.scrollTop=0}
