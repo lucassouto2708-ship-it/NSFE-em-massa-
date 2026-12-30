@@ -319,12 +319,12 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 /* O título do gráfico é um rótulo dentro do quadro, não uma faixa.
    A tabela ocupa a altura toda ao lado: 28 de cabeçalho + 12 linhas e meia de 24,
    para a linha cortada mostrar que há mais meses abaixo. */
-.months{display:grid;isolation:isolate;grid-template:40px 288px/minmax(0,16fr) minmax(0,6fr);border-top:1px solid var(--line)}
+.months{display:grid;isolation:isolate;grid-template:36px 214px/minmax(0,16fr) minmax(0,6fr);border-top:1px solid var(--line)}
 .sub{display:flex;align-items:center;justify-content:space-between;gap:0 16px;padding:4px var(--pad) 0}
 .sub h2{font-size:14px;font-weight:600}
 .sub .soft{white-space:nowrap}
 .plot{padding:6px var(--pad) 0 0}
-#chart{display:block;width:100%;height:270px;overflow:visible}
+#chart{display:block;width:100%;height:200px;overflow:visible}
 #chart text{fill:var(--soft);font-size:12px}
 #chart line{stroke:var(--line)}
 #chart>line:first-child{stroke:var(--rule)}
@@ -366,9 +366,9 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   .kpis div:nth-child(4){border-left:0}
   .months{grid-template:auto/minmax(0,1fr)}
   .sub{min-height:40px}
-  .plot{height:284px}
+  .plot{height:214px}
   .nums,.months:has(.nums:focus-visible)::after{grid-area:3/1}
-  .nums{border-left:0;border-top:1px solid var(--line);max-height:281px}
+  .nums{border-left:0;border-top:1px solid var(--line);max-height:209px}
 }
 @media(max-width:700px){
   .sel>.head{flex-wrap:wrap;padding-block:7px}
@@ -743,6 +743,35 @@ details[open]>summary::after{transform:scaleY(-1)}
   .rol thead{display:table-header-group}.rol tr{break-inside:avoid}#obr h3{break-after:avoid;font-size:12px}
   .rol td button{color:var(--ink)}
 }
+/* ---------- Abas ---------- */
+.abas{display:flex;gap:0;background:var(--tint);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.abas button{flex:none;min-height:34px;padding:0 16px;border-right:1px solid var(--line);font-size:13px;color:var(--soft)}
+.abas button:hover{color:var(--ink);background:var(--press)}
+.abas button[aria-selected=true]{background:var(--paper);color:var(--blue);font-weight:700;box-shadow:inset 0 -2px var(--blue)}
+.ler{border-bottom:1px solid var(--line)}.ler summary{display:block;height:auto;padding:8px var(--pad);font-size:13px;font-weight:600}.ler summary::before{content:"+ "}.ler[open] summary::before{content:"− "}.ler summary::after{display:none}.ler[open]>summary{background:none}
+@media screen{
+  .corpo[data-ver=resumo] :is(.bars,.tablebox),.corpo[data-ver=ranking] :is(.iss,.check,.sel,.tablebox),.corpo[data-ver=notas] :is(.iss,.check,.sel,.bars){display:none!important}
+  #oV[data-ver=prest] :is(.v-toma,.v-notas),#oV[data-ver=toma] :is(.v-prest,.v-notas),#oV[data-ver=notas] :is(.v-prest,.v-toma){display:none}
+  #oV h3{display:none}
+  .sheet{max-width:1240px}#obr{height:auto;max-height:calc(100vh - 32px)}
+}
+@media screen and (pointer:fine){
+  :root{--row:28px;--strip:32px}
+  body{font-size:13px}
+  .sheet{margin-block:12px 24px}
+  header{min-height:46px}.ident{padding-block:6px 5px}h1{font-size:17px;line-height:20px}#file{font-size:12px;line-height:15px}
+  .consulta{--fl:46px}.filters label>span{top:5px;font-size:11px;line-height:14px}.filters select,#clear{padding-block:20px 6px}.filters input{padding-block:19px 7px}.filters label:has(select)::after{bottom:12px}
+  .iss .head,.sel .head,.tablebox .head{--strip:32px}.iss .head{padding-block:3px}.iss h2,.sel h2,.tablebox h2{font-size:14px;line-height:20px}h2{font-size:14px}
+  .head small,.head>.soft,.soft,.check p.soft{font-size:12px}
+  #hV{font-size:26px;line-height:32px;padding-block:6px}#hD div{padding-block:5px 6px}#hD dt{font-size:12px;line-height:15px}#hD dd{font-size:16px;line-height:21px}
+  .check button{min-height:30px}.check button>span{font-size:13px}.check b{font-size:14px}
+  .kpis div{padding-block:6px}.kpis b{font-size:14px;line-height:19px}.kpis .soft{line-height:16px}
+  .sub h2{font-size:13px}
+  #oK div{padding-block:7px}#oK dt{font-size:12px;line-height:15px}#oK dd{font-size:16px;line-height:22px}#oK dd.soft{font-size:12px;line-height:15px}
+  #obr .head h2{font-size:15px}#obr .head,#dlg .head{--strip:38px}.rol th,.rol td{height:27px;padding-block:3px}.rol table{font-size:12px}.rol th{font-size:11px;line-height:14px}
+}
+@media(pointer:coarse){.abas button{min-height:44px}}
+@media print{.abas,.ler>summary{display:none!important}.ler::details-content{content-visibility:visible;height:auto}#oV h3{display:block}}
 </style>
 </head>
 <body>
@@ -796,10 +825,11 @@ details[open]>summary::after{transform:scaleY(-1)}
     <span id="perNota" role="status"></span>
   </div>
   <div class="applied"><span>Filtrando por</span><div id="chips"></div></div>
+  <div class="abas" id="abas" role="tablist" aria-label="Partes do painel"><button role="tab" data-ab="resumo">Resumo</button><button role="tab" data-ab="ranking">Rankings</button><button role="tab" data-ab="notas">Lista de notas</button></div>
   </div>
   <p id="warn" hidden></p>
   <!-- .corpo e #grid formam uma grade so: #grid e display:contents para a conferencia subir para perto do ISS -->
-  <div class="corpo">
+  <div class="corpo" data-ver="resumo">
   <section class="iss" aria-labelledby="hT">
     <div class="head"><h2 id="hT"></h2><small id="hS"></small></div>
     <div class="cells"><strong id="hV"></strong><dl id="hD"></dl></div>
@@ -835,10 +865,13 @@ details[open]>summary::after{transform:scaleY(-1)}
   <p id="oF" class="faixa"></p>
   <div class="opc"><label>Notas<select id="oE"></select></label><label>Subitem<select id="oS"></select></label><label>Prestador<select id="oP"></select></label><label>Tomador<select id="oQ"></select></label></div>
   <dl id="oK"></dl>
-  <div id="oC" class="faixa"></div><p id="oN" class="faixa"></p>
-  <h3>Por prestador: quem fez o serviço</h3><div id="oT1" class="rol"></div>
-  <h3>Por tomador: quem contratou</h3><div id="oT3" class="rol"></div>
-  <h3 id="oH2"></h3><div id="oT2" class="rol"></div>
+  <details class="ler"><summary>Como ler este relatório</summary><div id="oC" class="faixa"></div><p id="oN" class="faixa"></p></details>
+  <div class="abas" id="oAbas" role="tablist" aria-label="Partes do relatório"><button role="tab" data-ab="prest">Prestadores</button><button role="tab" data-ab="toma">Tomadores</button><button role="tab" data-ab="notas">Notas com diferença</button></div>
+  <div id="oV" data-ver="prest">
+  <div class="v-prest"><h3>Por prestador: quem fez o serviço</h3><div id="oT1" class="rol"></div></div>
+  <div class="v-toma"><h3>Por tomador: quem contratou</h3><div id="oT3" class="rol"></div></div>
+  <div class="v-notas"><h3 id="oH2"></h3><div id="oT2" class="rol"></div></div>
+  </div>
 </dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="head"><h2 id="dT"></h2><button id="close">Fechar</button></div><dl id="dL"></dl></dialog>
 <div id="tip" hidden></div>
@@ -1005,7 +1038,7 @@ function drawChart(){
   paint();
 }
 function paint(){
-  const g=$('chart'),W=g.clientWidth||600,H=270,L=62,T=12,B=30,mx=Math.max(...series.map(s=>s.v),0);
+  const g=$('chart'),W=g.clientWidth||600,H=200,L=62,T=12,B=30,mx=Math.max(...series.map(s=>s.v),0);
   if(!series.length||!mx){g.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Nada para mostrar com estes filtros</text>`;return}
   const p=10**Math.floor(Math.log10(mx/4)),stp=Math.max(met()==='qtd'?1:0,[1,2,2.5,5,10].map(x=>x*p).find(x=>x*4>=mx&&(met()!=='qtd'||x>=1&&Number.isInteger(x)||x<1&&x*4>=mx))),n=Math.ceil(mx/stp),y=v=>H-B-v/(stp*n)*(H-B-T);
   const w=(W-L)/series.length,bw=Math.max(2,Math.min(44,w-Math.max(2,w*.25))),ev=Math.ceil(56/w);let s='';
@@ -1188,7 +1221,7 @@ $('exportX').onclick=async()=>{const b=$('exportX'),n=b.querySelector('b'),e=$('
   try{await exportXLSX();$('baixar').open=false}catch{e.hidden=false;e.textContent='Não consegui montar o arquivo do Excel. Baixe em CSV ou filtre menos notas.'}finally{b.disabled=false;n.textContent='Excel (.xlsx)'}};
 $('cols').innerHTML=KEYS.map(k=>`<label><input type="checkbox" value="${k}" ${cols.includes(k)?'checked':''}>${F[k][0]}</label>`).join('');
 $('cols').onchange=()=>{const on=new Set([...$('cols').querySelectorAll(':checked')].map(x=>x.value));cols=KEYS.filter(k=>on.has(k));try{localStorage.setItem('painel_colunas',JSON.stringify(cols))}catch{}rows()};
-let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w&&w!==lw){lw=w;paint()}});ro.observe($('chart'));
+let lw=0;const ro=new ResizeObserver(()=>{const w=$('chart').clientWidth;if(w&&w!==lw){lw=w;paint()}else if(!w)lw=0});ro.observe($('chart'));
 }
 </script>
 <script>
@@ -1266,6 +1299,20 @@ list.addEventListener('focusin',e=>{const c=e.target.closest('th,td');if(!c||c.c
 /* Nota aberta: conta quantos campos longos ela tem no fim (descricao, chave, arquivo) */
 const d=document.getElementById('dL'),longos=new Set(['Descrição','Chave de acesso','Arquivo XML']);
 new MutationObserver(()=>{let n=0;for(const t of [...d.querySelectorAll('dt')].reverse()){if(!longos.has(t.textContent))break;n++}d.dataset.fim=n}).observe(d,{childList:true});
+}
+{
+/* Abas: só mostram uma parte por vez. Os filtros valem para todas, e a impressão sai completa. */
+const q=i=>document.getElementById(i),corpo=document.querySelector('.corpo');
+const abas=(barra,alvo,aoTrocar)=>{const bs=[...barra.children],ir=(k,f)=>{alvo.dataset.ver=k;for(const b of bs){const on=b.dataset.ab===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&f)b.focus()}};
+  barra.addEventListener('click',e=>{const b=e.target.closest('button');if(b){ir(b.dataset.ab);aoTrocar?.()}});
+  barra.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const i=bs.indexOf(document.activeElement);ir(bs[(i+d+bs.length)%bs.length].dataset.ab,1);aoTrocar?.()}});
+  ir(alvo.dataset.ver);return ir};
+const topo=()=>scrollTo(0,0),ver=abas(q('abas'),corpo,topo),verO=abas(q('oAbas'),q('oV'));
+/* "Ver notas" leva à lista; na captura, para a aba já estar aberta quando o painel rolar até ela */
+document.addEventListener('click',e=>{const a=e.target.closest?.('[data-go]');if(a)ver('notas');if(e.target.closest?.('[data-rel]'))verO('prest');if(e.target.closest?.('#oT1 button,#oT3 button'))verO('notas')},true);
+new MutationObserver(()=>{ver('resumo');topo()}).observe(q('file'),{childList:true});
+const n=(de,para,txt)=>new MutationObserver(()=>{const m=q(de).textContent.match(/\(([\d.]+)\)/);q(para).querySelector('[data-ab=notas]').textContent=txt+(m?` (${m[1]})`:'')}).observe(q(de),{childList:true});
+n('tT','abas','Lista de notas');n('oH2','oAbas','Notas com diferença');
 }
 </script>
 </body>
