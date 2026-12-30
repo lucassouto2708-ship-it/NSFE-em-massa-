@@ -49,6 +49,9 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - Maiores prestadores, tomadores e serviços
 - **Relatório de obras:** compara o valor do serviço com a base de cálculo em todos os subitens do grupo 7, sem MEI, por prestador, por tomador e por nota, com o % deduzido
 - **Relatório de IRRF:** separa os optantes do Simples, calcula o IRRF dos demais conforme o contratante (público: IN RFB 1.234/2012; privado: RIR/2018) e mostra quanto faltou reter
+- **Nota conferida:** marca as notas já vistas nos relatórios; fica só no navegador, sem nome, CNPJ ou valor
+- **Folha da empresa:** levantamento de um prestador em A4, para juntar ao processo (não é cobrança)
+- **Retenções por mês:** ISS, IRRF e demais retenções informadas nas notas de cada órgão do município
 - Download da lista filtrada em Excel ou CSV, e impressão em PDF
 - Modo claro e escuro
 
