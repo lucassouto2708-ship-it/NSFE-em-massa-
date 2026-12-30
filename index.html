@@ -701,24 +701,24 @@ details[open]>summary::after{transform:scaleY(-1)}
 .check button[data-rel] b::before{content:"Diferença"}
 .check button[data-rel]::after{content:"Abrir relatório  ›";font-weight:700}
 .check button[data-rel] .soft{padding-right:132px}
-#obr{width:calc(100vw - 48px);max-width:1440px;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:none;padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #00000040;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--rule) var(--tint);scroll-padding-top:44px}
-#obr::backdrop{background:#0f151d80}
-#obr .head{position:sticky;top:0;left:0;z-index:3;--strip:44px;gap:0;padding-right:0;border-bottom-color:var(--rule)}
-#obr .head h2{margin-right:auto;font-size:18px;line-height:24px}
-#obr .head button{margin:0;white-space:nowrap}#obr .head button:disabled{color:var(--soft)}
-#obr h3{margin:0;padding:8px var(--pad);font-size:15px;line-height:20px;background:var(--tint);border-block:1px solid var(--rule) }
-#obr h3{border-bottom-color:var(--line)}
+:is(#obr,#irr){width:calc(100vw - 48px);max-width:1440px;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:none;padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #00000040;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--rule) var(--tint);scroll-padding-top:44px}
+:is(#obr,#irr)::backdrop{background:#0f151d80}
+:is(#obr,#irr) .head{position:sticky;top:0;left:0;z-index:3;--strip:44px;gap:0;padding-right:0;border-bottom-color:var(--rule)}
+:is(#obr,#irr) .head h2{margin-right:auto;font-size:18px;line-height:24px}
+:is(#obr,#irr) .head button{margin:0;white-space:nowrap}:is(#obr,#irr) .head button:disabled{color:var(--soft)}
+:is(#obr,#irr) h3{margin:0;padding:8px var(--pad);font-size:15px;line-height:20px;background:var(--tint);border-block:1px solid var(--rule) }
+:is(#obr,#irr) h3{border-bottom-color:var(--line)}
 .faixa,.faixa p{margin:0;font-size:13px;line-height:19px;color:var(--soft)}.faixa{padding:8px var(--pad)}.faixa p{max-width:130ch}.faixa p+p{margin-top:4px}
-#oN{padding-top:0}
+:is(#oN,#iN){padding-top:0}
 .opc{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 var(--pad) 10px;font-size:13px;color:var(--soft)}
 .opc label{display:flex;align-items:center;gap:8px;max-width:100%}
 .opc select{height:30px;max-width:min(250px,64vw);padding:0 6px;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);cursor:pointer}
 .opc option{background:var(--paper);color:var(--ink)}
 .opc select:has(option:not(:first-child):checked){border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
-#oK{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;border-block:1px solid var(--rule)}
-#oK div{padding:9px var(--pad)}#oK div+div{border-left:1px solid var(--line)}
-#oK dt{font-size:13px;line-height:17px;color:var(--soft)}#oK dd{margin:0;font-size:20px;line-height:26px;font-weight:700;overflow-wrap:anywhere}#oK dd.soft{font-size:13px;line-height:17px;font-weight:400}
-#oK div:first-child{background:var(--blue-soft)}#oK div:first-child dd:not(.soft){color:var(--blue)}
+:is(#oK,#iK){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;border-block:1px solid var(--rule)}
+:is(#oK,#iK) div{padding:9px var(--pad)}:is(#oK,#iK) div+div{border-left:1px solid var(--line)}
+:is(#oK,#iK) dt{font-size:13px;line-height:17px;color:var(--soft)}:is(#oK,#iK) dd{margin:0;font-size:20px;line-height:26px;font-weight:700;overflow-wrap:anywhere}:is(#oK,#iK) dd.soft{font-size:13px;line-height:17px;font-weight:400}
+:is(#oK,#iK) div:first-child{background:var(--blue-soft)}:is(#oK,#iK) div:first-child dd:not(.soft){color:var(--blue)}
 .rol{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rule) var(--tint)}
 .rol th,.rol td{height:30px;padding:4px 7px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .rol th{font-size:12px;line-height:15px;color:var(--soft);white-space:normal;vertical-align:bottom;border-bottom-color:var(--rule)}
@@ -729,18 +729,18 @@ details[open]>summary::after{transform:scaleY(-1)}
 .rol td button+.soft,.rol .emp .soft{display:block;font-size:12px;line-height:16px}
 .rol td.emp{min-width:130px;max-width:190px;white-space:normal;line-height:17px;overflow:hidden;text-overflow:ellipsis}
 .vazio{margin:0;padding:12px var(--pad);color:var(--soft)}
-@media(max-width:1000px){#oK{grid-template-columns:repeat(2,minmax(0,1fr))}#oK div{border-top:1px solid var(--line)}#oK div:nth-child(odd){border-left:0}#oK div:first-child{grid-column:1/-1;border-top:0}#oK div:nth-child(even){border-left:0}#oK div:nth-child(odd):not(:first-child){border-left:1px solid var(--line)}}
-@media(max-width:700px){#obr{width:100vw;max-width:none;height:100dvh;border:0}#obr .head{flex-wrap:wrap;padding-left:0}#obr .head h2{flex:1 0 100%;padding:8px var(--pad)}#obr .head button{flex:1 1 auto;min-height:44px;padding-inline:8px;border-top:1px solid var(--line)}#obr .head button:first-of-type{border-left:0}.opc label{width:100%;justify-content:space-between}.check button[data-rel] .soft{padding-right:0}}
+@media(max-width:1000px){:is(#oK,#iK){grid-template-columns:repeat(2,minmax(0,1fr))}:is(#oK,#iK) div{border-top:1px solid var(--line)}:is(#oK,#iK) div:nth-child(odd){border-left:0}:is(#oK,#iK) div:first-child{grid-column:1/-1;border-top:0}:is(#oK,#iK) div:nth-child(even){border-left:0}:is(#oK,#iK) div:nth-child(odd):not(:first-child){border-left:1px solid var(--line)}}
+@media(max-width:700px){:is(#obr,#irr){width:100vw;max-width:none;height:100dvh;border:0}:is(#obr,#irr) .head{flex-wrap:wrap;padding-left:0}:is(#obr,#irr) .head h2{flex:1 0 100%;padding:8px var(--pad)}:is(#obr,#irr) .head button{flex:1 1 auto;min-height:44px;padding-inline:8px;border-top:1px solid var(--line)}:is(#obr,#irr) .head button:first-of-type{border-left:0}.opc label{width:100%;justify-content:space-between}.check button[data-rel] .soft{padding-right:0}}
 @media(pointer:coarse){.opc select{height:44px;font-size:16px}.rol td{height:44px}.rol td button{min-height:36px}}
 @media print{
   .check button[data-rel]{grid-column:1/-1!important;border-top:1px solid var(--line)!important;border-right:0!important}
-  body:has(#dlg[open]) #obr{display:none!important}
-  #obr{height:auto!important;border:0!important;font-size:11px}
-  #obr .head button,.opc{display:none!important}
-  #obr .head{border-top:1px solid var(--rule)}
-  #oK{grid-template-columns:repeat(5,minmax(0,1fr))!important}#oK div{border-top:0!important;border-left:1px solid var(--line)!important;grid-column:auto!important}#oK div:first-child{border-left:0!important}#oK dd{font-size:14px!important;line-height:19px}#oK :is(dt,dd.soft){font-size:10px!important;line-height:13px}
+  body:has(#dlg[open]) :is(#obr,#irr){display:none!important}
+  :is(#obr,#irr){height:auto!important;border:0!important;font-size:11px}
+  :is(#obr,#irr) .head button,.opc{display:none!important}
+  :is(#obr,#irr) .head{border-top:1px solid var(--rule)}
+  :is(#oK,#iK){grid-template-columns:repeat(5,minmax(0,1fr))!important}:is(#oK,#iK) div{border-top:0!important;border-left:1px solid var(--line)!important;grid-column:auto!important}:is(#oK,#iK) div:first-child{border-left:0!important}:is(#oK,#iK) dd{font-size:14px!important;line-height:19px}:is(#oK,#iK) :is(dt,dd.soft){font-size:10px!important;line-height:13px}
   .rol{overflow:visible}.rol table{font-size:10px}.rol :is(th,td){height:auto;padding:3px 5px}.rol th{font-size:9px;line-height:11px}.rol td.emp{min-width:0;max-width:none;width:17%;line-height:12px;overflow:visible}.rol td button+.soft{font-size:9px;line-height:12px}
-  .rol thead{display:table-header-group}.rol tr{break-inside:avoid}#obr h3{break-after:avoid;font-size:12px}
+  .rol thead{display:table-header-group}.rol tr{break-inside:avoid}:is(#obr,#irr) h3{break-after:avoid;font-size:12px}
   .rol td button{color:var(--ink)}
 }
 /* ---------- Abas ---------- */
@@ -751,9 +751,9 @@ details[open]>summary::after{transform:scaleY(-1)}
 .ler{border-bottom:1px solid var(--line)}.ler summary{display:block;height:auto;padding:8px var(--pad);font-size:13px;font-weight:600}.ler summary::before{content:"+ "}.ler[open] summary::before{content:"− "}.ler summary::after{display:none}.ler[open]>summary{background:none}
 @media screen{
   .corpo[data-ver=resumo] :is(.bars,.tablebox),.corpo[data-ver=ranking] :is(.iss,.check,.sel,.tablebox),.corpo[data-ver=notas] :is(.iss,.check,.sel,.bars){display:none!important}
-  #oV[data-ver=prest] :is(.v-toma,.v-notas),#oV[data-ver=toma] :is(.v-prest,.v-notas),#oV[data-ver=notas] :is(.v-prest,.v-toma){display:none}
-  #oV h3{display:none}
-  .sheet{max-width:1240px}#obr{height:auto;max-height:calc(100vh - 32px)}
+  :is(#oV,#iV)[data-ver=prest] :is(.v-toma,.v-notas),:is(#oV,#iV)[data-ver=toma] :is(.v-prest,.v-notas),:is(#oV,#iV)[data-ver=notas] :is(.v-prest,.v-toma){display:none}
+  :is(#oV,#iV) h3{display:none}
+  .sheet{max-width:1240px}:is(#obr,#irr){height:auto;max-height:calc(100vh - 32px)}
 }
 @media screen and (pointer:fine){
   :root{--row:28px;--strip:32px}
@@ -767,17 +767,23 @@ details[open]>summary::after{transform:scaleY(-1)}
   .check button{min-height:30px}.check button>span{font-size:13px}.check b{font-size:14px}
   .kpis div{padding-block:6px}.kpis b{font-size:14px;line-height:19px}.kpis .soft{line-height:16px}
   .sub h2{font-size:13px}
-  #oK div{padding-block:7px}#oK dt{font-size:12px;line-height:15px}#oK dd{font-size:16px;line-height:22px}#oK dd.soft{font-size:12px;line-height:15px}
-  #obr .head h2{font-size:15px}#obr .head,#dlg .head{--strip:38px}.rol th,.rol td{height:27px;padding-block:3px}.rol table{font-size:12px}.rol th{font-size:11px;line-height:14px}
+  :is(#oK,#iK) div{padding-block:7px}:is(#oK,#iK) dt{font-size:12px;line-height:15px}:is(#oK,#iK) dd{font-size:16px;line-height:22px}:is(#oK,#iK) dd.soft{font-size:12px;line-height:15px}
+  :is(#obr,#irr) .head h2{font-size:15px}:is(#obr,#irr) .head,#dlg .head{--strip:38px}.rol th,.rol td{height:27px;padding-block:3px}.rol table{font-size:12px}.rol th{font-size:11px;line-height:14px}
 }
 @media(pointer:coarse){.abas button{min-height:44px}}
-@media print{.abas,.ler>summary{display:none!important}.ler::details-content{content-visibility:visible;height:auto}#oV h3{display:block}}
+@media print{.abas,.ler>summary{display:none!important}.ler::details-content{content-visibility:visible;height:auto}:is(#oV,#iV) h3{display:block}}
 /* conferência: rótulo na esquerda da coluna, valor na direita */
 @media screen and (min-width:900px){.check b{justify-content:space-between;flex-wrap:nowrap;align-items:center}}
 /* a tabela de meses repete o gráfico: só aparece quando pedida */
 .sub button{padding:4px 0;font-size:12px;font-weight:600;color:var(--blue)}.sub button:hover{text-decoration:underline;background:none}
 @media screen{.months:not(.aberta){grid-template-columns:minmax(0,1fr)}.months:not(.aberta) .nums{display:none}.months:has(#cN tbody:empty) .sub button{display:none}}
 @media print{.sub button{display:none!important}}
+@media screen{#iV[data-ver=prest] :is(.v-notas,.v-aliq),#iV[data-ver=notas] :is(.v-prest,.v-aliq),#iV[data-ver=aliq] :is(.v-prest,.v-notas){display:none}}
+.rol select{height:24px;padding:0 4px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:12px;cursor:pointer}.rol select.mudou{border-color:var(--blue);color:var(--blue);font-weight:700}
+.rol .obs{white-space:normal;min-width:220px;color:var(--soft)}
+#iT1 .falta,#iT2 .falta{font-weight:700}
+@media(pointer:coarse){.rol select{height:44px;font-size:16px}}
+@media print{.rol select{appearance:none;border:0;padding:0;height:auto;font-size:10px;background:none;color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -877,6 +883,19 @@ details[open]>summary::after{transform:scaleY(-1)}
   <div class="v-prest"><h3>Por prestador: quem fez o serviço</h3><div id="oT1" class="rol"></div></div>
   <div class="v-toma"><h3>Por tomador: quem contratou</h3><div id="oT3" class="rol"></div></div>
   <div class="v-notas"><h3 id="oH2"></h3><div id="oT2" class="rol"></div></div>
+  </div>
+</dialog>
+<dialog id="irr" aria-labelledby="iT">
+  <div class="head"><h2 id="iT">Relatório de IRRF</h2><button id="iX">Baixar Excel</button><button id="iI">Imprimir ou salvar PDF</button><button id="iZ">Fechar</button></div>
+  <p id="iF" class="faixa"></p>
+  <div class="opc"><label>Contratante<select id="iQ"></select></label><label>Prestador<select id="iP"></select></label></div>
+  <dl id="iK"></dl>
+  <details class="ler"><summary>Como ler este relatório</summary><div id="iC" class="faixa"></div><p id="iN" class="faixa"></p></details>
+  <div class="abas" id="iAbas" role="tablist" aria-label="Partes do relatório"><button role="tab" data-ab="prest">Prestadores</button><button role="tab" data-ab="notas">Notas com diferença</button><button role="tab" data-ab="aliq">Alíquotas</button></div>
+  <div id="iV" data-ver="prest">
+  <div class="v-prest"><h3>Por prestador</h3><div id="iT1" class="rol"></div></div>
+  <div class="v-notas"><h3 id="iH2"></h3><div id="iT2" class="rol"></div></div>
+  <div class="v-aliq"><h3>Alíquota usada em cada serviço</h3><div id="iT3" class="rol"></div></div>
   </div>
 </dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="head"><h2 id="dT"></h2><button id="close">Fechar</button></div><dl id="dL"></dl></dialog>
@@ -1023,10 +1042,10 @@ function draw(){
   const M={valor_servico:'valor do serviço',valor_iss:'ISS',qtd:'quantidade'}[met()];
   const trib=[['ISS','iss_retido'],['INSS','inss_retido'],['IRRF','irrf_retido'],['CSLL','csll_retida'],['PIS','pis_retido'],['COFINS','cofins_retida']].map(([n,k])=>({name:n,v:sum(view,k)})),tm=Math.max(...trib.map(x=>x.v))||1;
   const cx=[['De fora, com ISS daqui e não retido',fo.filter(r=>r.iss_retido_por==='Não retido'),'fora'],['De fora, com ISS daqui e retido pelo tomador',fo.filter(r=>r.iss_retido_por==='Tomador'),'foraret'],['Emitidas aqui, tributáveis e sem valor de ISS',at.filter(r=>r.grupo==='emitidas'&&semIss(r)),'semiss']];
-  const o7=apurar(R.some(r=>r.aqui)?base.filter(r=>r.aqui):base);
+  const ri=apurarIR(base.filter(ehOrgao)),o7=apurar(R.some(r=>r.aqui)?base.filter(r=>r.aqui):base);
   $('grid').innerHTML=bars('Prestadores por '+M,rank('prest',r=>r.prestador_nome))+bars('Tomadores por '+M,rank('tom',r=>r.tomador_nome))
    +bars('Serviços por '+M,rank('serv',r=>[r.cod_servico_nacional,r.servico].filter(Boolean).join(' · ')))
-   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${nn(l.length,'nota','notas')}</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<button data-rel="obras"><span>Obras (grupo 7) com base menor que o valor do serviço<br><span class="soft">${nn(o7.men.length,'nota','notas')} de ${nn(o7.emp.length,'empresa','empresas')}, sem MEI</span></span><b>${brl.format(o7.total)}</b></button><p class="soft" style="margin-top:12px">Nota sem ISS nem sempre é erro: é comum em MEI e Simples</p></div>`
+   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${nn(l.length,'nota','notas')}</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<button data-rel="obras"><span>Obras (grupo 7) com base menor que o valor do serviço<br><span class="soft">${nn(o7.men.length,'nota','notas')} de ${nn(o7.emp.length,'empresa','empresas')}, sem MEI</span></span><b>${brl.format(o7.total)}</b></button><button data-rel="irrf"><span>IRRF que os órgãos daqui deixaram de reter<br><span class="soft">${nn(ri.falta.length,'nota','notas')} de não optantes do Simples</span></span><b>${brl.format(ri.tFalta)}</b></button><p class="soft" style="margin-top:12px">Nota sem ISS nem sempre é erro: é comum em MEI e Simples</p></div>`
    +bars('Regime do prestador por '+M,rank('reg',r=>r.prestador_simples))
    +`<div class="card bars"><div class="head"><h2>Tributos retidos nas notas</h2></div>${trib.map(x=>`<button disabled><span class="n">${x.name}</span><span class="v">${brl.format(x.v)}</span><i><i style="width:${x.v/tm*100}%"></i></i></button>`).join('')}</div>`;
   table();
@@ -1160,9 +1179,9 @@ function relObras(){
   const cD=a.dif.some(x=>x.desc),cR=a.dif.some(x=>x.resto),cB=a.dif.some(x=>x.bm);
   $('oT2').innerHTML=!a.dif.length?'':`<table><thead><tr><th>Nota</th><th>Data</th><th>Prestador</th><th>Tomador</th><th>Subitem</th><th class="num">Valor do serviço</th><th class="num">Base de cálculo</th><th class="num">Diferença</th>${cD?'<th class="num">Desconto</th>':''}<th class="num">Dedução declarada</th><th class="num">% deduzido</th>${cB?'<th class="num">Benefício municipal</th>':''}${cR?'<th class="num">Sem explicação na nota</th>':''}<th class="num">Alíquota</th><th class="num">ISS sobre a diferença</th></tr></thead><tbody>${a.dif.map((x,i)=>{const r=x.r,g=G7[x.s];return`<tr><td><button data-i="${i}" title="Abrir a nota">${esc(r.numero||'Abrir')}</button></td>${td(br((r[$('fDate').value]||r.emissao).slice(0,10)),'')}${td(esc(r.prestador_nome||doc(r.prestador_doc)),'emp')}${td(esc(r.tomador_nome||doc(r.tomador_doc)||'Não informado'),'emp')}<td title="${g[1]}">${g[0]}${g[2]?'':' *'}</td>${td(brl.format(r.valor_servico))}${td(brl.format(r.base_calculo_iss))}${td('<b>'+brl.format(x.d)+'</b>')}${cD?td(z(x.desc)):''}${td(z(x.ded))}${td(x.ded&&r.valor_servico?'<b>'+dec.format(x.ded/r.valor_servico*100)+'%</b>':'')}${cB?td(z(x.bm)):''}${cR?td(z(x.resto)):''}${td(r.aliquota_iss===null?'':dec.format(r.aliquota_iss)+'%')}${td(x.iss===null?'':brl.format(x.iss))}</tr>`}).join('')}</tbody></table>`;
   $('oX').disabled=!a.comp.length&&!a.sem.length&&!a.ise.length}
-function abrirObras(){$('oE').value=R.some(r=>r.aqui)?'aqui':'todas';$('oS').value='';$('oP').innerHTML=$('oQ').innerHTML='';relObras();$('obr').showModal();$('obr').scrollTop=0;
-  /* com o relatório aberto, a folha sai deitada */
-  const f=document.createElement('style');f.textContent='@page{size:A4 landscape;margin:10mm}';document.head.append(f);$('obr').addEventListener('close',()=>f.remove(),{once:true})}
+function abrirObras(){$('oE').value=R.some(r=>r.aqui)?'aqui':'todas';$('oS').value='';$('oP').innerHTML=$('oQ').innerHTML='';relObras();$('obr').showModal();$('obr').scrollTop=0;deitada($('obr'))}
+/* com o relatório aberto, a folha sai deitada */
+function deitada(d){const f=document.createElement('style');f.textContent='@page{size:A4 landscape;margin:10mm}';document.head.append(f);d.addEventListener('close',()=>f.remove(),{once:true})}
 const CRIT=['Compara o valor do serviço com a base de cálculo do ISS nas notas ativas de todos os subitens do grupo 7 da LC 116/2003. MEI não entra.','Diferença não é irregularidade por si só. A LC 116 (art. 7º, § 2º, I) deixa fora da base os materiais fornecidos pelo prestador nos subitens 7.02 e 7.05. Para os outros, marcados com *, ela não traz essa previsão. Confira a lei do município e os documentos da obra.'];
 function xlsxObras(){
   const a=ob,simnao=x=>G7[x][2]?'Materiais (art. 7º, § 2º, I)':'Não prevista',aba=(n,c,r)=>({n,h:c.map(x=>x[0]),t:c.map(x=>x[1]),w:c.map(x=>x[2]||Math.max(largX[x[1]],Math.min(30,x[0].length+4))),r});
@@ -1173,6 +1192,81 @@ function xlsxObras(){
    aba('Não comparadas',[...id,['Motivo','t',28],['Tributação do ISS','t',18],['ISS na nota','v'],['Chave de acesso','c',54]],[...a.sem.map(r=>[r,'Sem base informada']),...a.ise.map(r=>[r,'Sem ISS a cobrar'])].map(([r,m])=>[...idv(r,g7(r)),m,r.tributacao_iss,r.valor_iss,r.chave])),
    aba('Critérios',[['Como este relatório foi feito','t',120]],[...CRIT,'Notas: '+$('oF').textContent,$('oN').textContent,'Sem explicação na nota = diferença menos o desconto incondicionado, a dedução e o benefício municipal informados na nota.','Em subitens sem previsão na LC 116 = diferença, sem contar desconto incondicionado nem benefício municipal, nos subitens que não são 7.02 nem 7.05.','ISS sobre a diferença = diferença x alíquota da nota. É uma estimativa, não um valor devido.'].map(x=>[x]))
   ],'relatorio_obras.xlsx')}
+
+/* ---------- IRRF nos pagamentos dos órgãos do município (IN RFB 1.234/2012, art. 2º-A) ---------- */
+const DESDE='2023-06-27'; /* publicação da IN RFB 2.145/2023, que incluiu os municípios */
+const cod4=r=>{let c=r.cod_servico_nacional.replace(/\D/g,'');if(c.length===5)c='0'+c;return c.length===6?c.slice(0,4):''};
+/* alíquota sugerida pela natureza do serviço (Anexo I). O que depende do contrato vem com aviso. */
+const MAT='1,2% só se a empresa forneceu os materiais e isso está no contrato e na nota. Só mão de obra: 4,8%';
+const ALIQ={'0702':[1.2,MAT],'0705':[1.2,MAT],'0402':[1.2,'Vale para exames e diagnósticos. Consulta ou outro serviço médico: 4,8%'],'0403':[1.2,'Vale para serviço hospitalar e exames. Clínica com consultas: 4,8%'],'1601':[2.4,'Transporte de passageiros'],'1602':[2.4,'Passageiros: 2,4%. Carga: 1,2%']};
+const sugerida=c=>ALIQ[c]||(c.startsWith('15')?[2.4,'Serviço bancário']:[4.8,'']);
+let aqServ={},aqNota=new Map;try{const x=JSON.parse(localStorage.getItem('painel_irrf'));if(x&&typeof x==='object')for(const k in x)if([0,.24,1.2,2.4,4.8].includes(x[k]))aqServ[k]=x[k]}catch{}
+const aliqDe=r=>aqNota.has(r)?aqNota.get(r):aqServ[cod4(r)]??sugerida(cod4(r))[0];
+/* órgão do município: nome de órgão público municipal que cita a cidade, ou que não cita cidade nenhuma */
+const ORG=/\b(prefeitura|municipio|camara municipal|fundo mun|instituto (municipal|de previdencia)|servico autonomo|saae|autarquia)/;
+const GEN=new Set('prefeitura municipio municipal municipais mun camara vereadores fundo instituto previdencia servico servicos autonomo agua esgoto saae autarquia saude assistencia social educacao cultura meio ambiente infancia adolescencia crianca adolescente direitos secretaria mg de do da dos das e a o'.split(' '));
+const ehOrgao=r=>{const n=norm(r.tomador_nome).replace(/[^a-z0-9 ]/g,' ');if(!ORG.test(n))return false;const c=norm(temIncid?cidade:'').replace(/[^a-z0-9 ]/g,' ').trim();return!c||n.includes(c)||n.split(/\s+/).every(w=>!w||/^\d+$/.test(w)||GEN.has(w))};
+/* fora da conta: mesmas categorias da ferramenta Apuração de Retenção de IR */
+function foraIR(r){
+  if(r.prestador_doc.replace(/\D/g,'').length===11)return'Pessoa física (tabela própria)';
+  const n=norm(r.prestador_nome);
+  if(/\bconselho (regional|federal)\b|\b(oab|cau|crea|cref\d{0,2}|coren|crm|cro|crc|crp|crn|crq|crmv|cress|crf|creci|cofeci|cofen|cfm|cfc|cfo|cff|cfp)\b/.test(n))return'Conselho de classe';
+  if(/\bconsorcio\b/.test(n))return'Consórcio';
+  if(/\bbanco\b|caixa economica/.test(n))return'Banco';
+  if(/\bprefeitura\b|\bmunicipio de|camara municipal|\bestado de\b|governo do|\bautarquia\b|\binss\b|ministerio/.test(n))return'Instituição pública';
+  if(/cartorio|tabelionato|oficio de registro|serventia extrajudicial|registro civil/.test(n))return'Cartório';
+  if(/\bassociacao\b|\bfundacao\b/.test(n))return'Associação ou fundação';
+  if(/\bcopasa\b|\bcemig\b|companhia de saneamento|companhia energetica/.test(n))return'Concessionária de água ou energia';
+  if(/\bcooperativa\b/.test(n))return'Cooperativa (regra própria)';
+  return''}
+function apurarIR(lista){
+  const g=lista.filter(r=>r.ativa&&r.valor_servico!==null),fora=[],sem=[],l=[];
+  for(const r of g){const m=foraIR(r),rg=norm(r.prestador_simples.trim());if(m){fora.push([r,m]);continue}
+    if(!rg||!/^(mei|me\/epp|nao optante)$/.test(rg)){sem.push(r);continue}
+    const sn=rg!=='nao optante',base=cent(r.valor_servico)-cent(r.desconto_incondicionado),aq=sn?0:aliqDe(r),ret=cent(r.irrf_retido);let dev=Math.round(base*Math.round(aq*100)/1e4),disp=false;
+    if(dev>0&&dev<1000){disp=true;dev=0}
+    let d=dev-ret;if(Math.abs(d)<=1||(disp&&ret>0))d=0;
+    l.push({r,sn,base:base/100,aq,dev:dev/100,ret:ret/100,d:d/100,disp,c:cod4(r)})}
+  const soma=(x,k)=>x.reduce((a,y)=>a+cent(y[k]),0)/100,nao=l.filter(x=>!x.sn),falta=nao.filter(x=>x.d>0),mais=l.filter(x=>x.d<0),dif=[...falta,...mais].sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const m=new Map;for(const x of l){const k=PR(x.r);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
+  const emp=[...m].map(([id,x])=>({id,nome:x[0].r.prestador_nome||id,doc:x[0].r.prestador_doc,reg:[...new Set(x.map(y=>y.r.prestador_simples))].join(', '),n:x.length,base:soma(x,'base'),dev:soma(x,'dev'),ret:soma(x,'ret'),falta:soma(x.filter(y=>y.d>0),'d'),mais:-soma(x.filter(y=>y.d<0),'d')})).sort((a,b)=>b.falta-a.falta||b.mais-a.mais||b.base-a.base);
+  const sv=new Map;for(const x of nao){if(!sv.has(x.c))sv.set(x.c,[]);sv.get(x.c).push(x)}
+  const serv=[...sv].map(([c,x])=>({c,nome:x[0].r.servico,n:x.length,base:soma(x,'base'),falta:soma(x.filter(y=>y.d>0),'d')})).sort((a,b)=>b.base-a.base);
+  return{l,nao,sn:l.length-nao.length,falta,mais,dif,emp,serv,fora,sem,tFalta:soma(falta,'d'),tMais:-soma(mais,'d'),tDev:soma(nao,'dev'),tRet:soma(l,'ret'),disp:nao.filter(x=>x.disp).length,velhas:falta.filter(x=>{const d=x.r.competencia||x.r.emissao;return d&&d.slice(0,10)<DESDE})}}
+let ir=null;
+const OPAQ=[4.8,2.4,1.2,.24,0],pc=v=>v?String(v).replace('.',',')+'%':'Não reter';
+const selAq=(v,at,mud)=>`<select ${at} class="${mud?'mudou':''}" aria-label="Alíquota">${OPAQ.map(o=>`<option value="${o}"${o===v?' selected':''}>${pc(o)}</option>`).join('')}</select>`;
+const subT=c=>c?+c.slice(0,2)+'.'+c.slice(2):'sem código';
+function relIR(){
+  const vo=$('iQ').value,vp=$('iP').value,org=baseF.filter(ehOrgao),nomes=new Map;for(const r of org)if(!nomes.has(TM(r)))nomes.set(TM(r),r.tomador_nome);
+  $('iQ').innerHTML=`<option value="">Todos os órgãos do município (${nomes.size})</option>`+[...nomes].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');$('iQ').value=nomes.has(vo)?vo:'';
+  let l=$('iQ').value?org.filter(r=>TM(r)===vo):org;
+  const op=apurarIR(l).emp;$('iP').innerHTML='<option value="">Todos</option>'+op.map(e=>`<option value="${esc(e.id)}">${esc(e.nome+(e.doc?' · '+doc(e.doc):''))}</option>`).join('');$('iP').value=op.some(e=>e.id===vp)?vp:'';
+  if($('iP').value)l=l.filter(r=>PR(r)===vp);
+  const a=ir=apurarIR(l),vazioT=x=>`<p class="vazio">${x}</p>`,td=(v,c='num')=>`<td class="${c}">${v}</td>`,z=v=>v?brl.format(v):'';
+  $('iF').textContent=[cidade,$('iQ').value?'Contratante: '+nomes.get(vo):'Todos os órgãos do município',$('iP').value&&'Prestador: '+$('iP').selectedOptions[0].text,...filtrosTxt()].filter(Boolean).join(' · ');
+  const cel=(t,v,x='')=>`<div><dt>${t}</dt><dd>${v}</dd><dd class="soft">${x}</dd></div>`;
+  $('iK').innerHTML=cel('Faltou reter',brl.format(a.tFalta),nn(a.falta.length,'nota','notas'))+cel('IRRF devido',brl.format(a.tDev),`${nn(a.nao.length,'nota','notas')} de não optantes`)+cel('Já retido nas notas',brl.format(a.tRet),'valor informado na nota')
+   +cel('Retido a mais',brl.format(a.tMais),nn(a.mais.length,'nota','notas'))+cel('Optantes do Simples',int.format(a.sn),`${a.sn===1?'nota':'notas'}, sem retenção`);
+  $('iN').textContent=[`${nn(a.fora.length,'nota ficou','notas ficaram')} fora da conta (banco, conselho, pessoa física, cooperativa etc.) e ${int.format(a.sem.length)} sem o regime do prestador: estão no Excel.`,a.disp&&`${nn(a.disp,'nota tem','notas têm')} IRRF abaixo de R$ 10,00, com retenção dispensada.`,a.velhas.length&&`${nn(a.velhas.length,'nota com falta é anterior','notas com falta são anteriores')} a 27/06/2023, quando a Receita incluiu os municípios na regra.`].filter(Boolean).join(' ');
+  const cel2=x=>x.d>0?`<b>${brl.format(x.d)}</b>`:x.d<0?`${brl.format(-x.d)} <span class="soft">a mais</span>`:'';
+  $('iT1').innerHTML=!a.emp.length?vazioT(org.length?'Nenhuma nota com estes filtros.':'Não achei notas em que a prefeitura, a câmara ou um fundo do município seja o tomador, com estes filtros.'):`<table><thead><tr><th>Prestador</th><th>Regime na nota</th><th class="num">Notas</th><th class="num">Valor das notas</th><th class="num">IRRF devido</th><th class="num">Já retido</th><th class="num">Faltou reter</th><th class="num">Retido a mais</th></tr></thead><tbody>${a.emp.map(e=>`<tr><td><button data-e="${esc(e.id)}" title="Ver só este prestador">${esc(e.nome)}</button><span class="soft">${esc(doc(e.doc))}</span></td>${td(esc(e.reg),'')}${td(int.format(e.n))}${td(brl.format(e.base))}${td(z(e.dev))}${td(z(e.ret))}${td(e.falta?'<b>'+brl.format(e.falta)+'</b>':'')}${td(z(e.mais))}</tr>`).join('')}</tbody></table>`;
+  $('iH2').textContent=`Notas com diferença (${int.format(a.dif.length)})`;
+  $('iT2').innerHTML=!a.dif.length?vazioT('Nenhuma diferença com estes filtros.'):`<table><thead><tr><th>Nota</th><th>Data</th><th>Prestador</th><th>Contratante</th><th>Regime</th><th>Serviço</th><th class="num">Valor</th><th class="num">Alíquota</th><th class="num">IRRF devido</th><th class="num">Já retido</th><th class="num">Faltou reter</th></tr></thead><tbody>${a.dif.map((x,i)=>{const r=x.r;return`<tr><td><button data-i="${i}" title="Abrir a nota">${esc(r.numero||'Abrir')}</button></td>${td(br((r[$('fDate').value]||r.emissao).slice(0,10)),'')}${td(esc(r.prestador_nome),'emp')}${td(esc(r.tomador_nome),'emp')}${td(esc(r.prestador_simples),'')}<td title="${esc(r.servico)}">${subT(x.c)}</td>${td(brl.format(x.base))}${td(x.sn?'Simples':selAq(x.aq,`data-n="${i}"`,aqNota.has(r)))}${td(brl.format(x.dev))}${td(z(x.ret)||'R$ 0,00')}${td(cel2(x))}</tr>`}).join('')}</tbody></table>`;
+  $('iT3').innerHTML=!a.serv.length?vazioT('Nenhuma nota de não optante com estes filtros.'):`<table><thead><tr><th>Serviço</th><th class="num">Notas</th><th class="num">Valor</th><th>Alíquota</th><th class="num">Faltou reter</th><th>Confirme</th></tr></thead><tbody>${a.serv.map(v=>`<tr><td class="emp" style="max-width:420px">${subT(v.c)} · ${esc(v.nome)}</td>${td(int.format(v.n))}${td(brl.format(v.base))}<td>${selAq(aqServ[v.c]??sugerida(v.c)[0],`data-s="${v.c}"`,v.c in aqServ)}</td>${td(v.falta?'<b>'+brl.format(v.falta)+'</b>':'')}${td(esc(sugerida(v.c)[1]),'obs')}</tr>`).join('')}</tbody></table>`;
+  $('iX').disabled=!a.l.length&&!a.fora.length&&!a.sem.length}
+const CRITIR=['Olha as notas ativas em que um órgão do município (prefeitura, câmara, fundo, autarquia) é o tomador. O optante do Simples Nacional não sofre retenção (IN RFB 1.234/2012, art. 4º, XI). Para o não optante: IRRF devido = valor da nota x alíquota do serviço, comparado com o IRRF informado na nota.','A alíquota vem do Anexo I da mesma norma, pela natureza do serviço: 4,8% em geral, 2,4% para transporte de passageiros e 1,2% para serviço hospitalar ou com fornecimento de materiais. Confira na aba Alíquotas.','O regime é o que está na nota. "Já retido" é o que a nota informa: se a contabilidade reteve no pagamento e a nota não mostra, confira o empenho antes de cobrar.'];
+function abrirIR(){$('iQ').value='';$('iP').innerHTML='';relIR();$('irr').showModal();$('irr').scrollTop=0;deitada($('irr'))}
+function xlsxIR(){
+  const a=ir,aba=(n,c,r)=>({n,h:c.map(x=>x[0]),t:c.map(x=>x[1]),w:c.map(x=>x[2]||Math.max(largX[x[1]],Math.min(30,x[0].length+4))),r});
+  const id=[['Número','c',14],['Emissão','d'],['Competência','d'],['CNPJ/CPF do prestador','c'],['Prestador','t',40],['Regime na nota','t',16],['CNPJ do contratante','c'],['Contratante','t',40],['Subitem','c',10],['Serviço','t',50],['Descrição','t',50],['Valor do serviço','v']],idv=r=>[r.numero,r.emissao,r.competencia,r.prestador_doc,r.prestador_nome,r.prestador_simples,r.tomador_doc,r.tomador_nome,subT(cod4(r)),r.servico,r.descricao,r.valor_servico];
+  return baixarX([
+   aba('Prestadores',[['CNPJ/CPF','c'],['Prestador','t',40],['Regime na nota','t',16],['Notas','i'],['Valor das notas','v'],['IRRF devido','v'],['Já retido','v'],['Faltou reter','v'],['Retido a mais','v']],a.emp.map(e=>[e.doc,e.nome,e.reg,e.n,e.base,e.dev,e.ret,e.falta,e.mais])),
+   aba('Notas',[...id,['Base (valor menos desconto)','v'],['Alíquota','p'],['IRRF devido','v'],['IRRF retido na nota','v'],['Faltou reter','v'],['Retido a mais','v'],['Situação','t',30],['Chave de acesso','c',54]],a.l.map(x=>[...idv(x.r),x.base,x.aq,x.dev,x.ret,Math.max(0,x.d),Math.max(0,-x.d),x.d>0?'Faltou reter':x.d<0?'Retido a mais':x.sn?'Optante do Simples':x.disp?'Dispensada (abaixo de R$ 10)':'Certa',x.r.chave])),
+   aba('Fora da conta',[...id,['Motivo','t',36],['IRRF retido na nota','v'],['Chave de acesso','c',54]],[...a.fora,...a.sem.map(r=>[r,'Nota sem o regime do prestador'])].map(([r,m])=>[...idv(r),m,r.irrf_retido,r.chave])),
+   aba('Alíquotas',[['Subitem','c',10],['Serviço','t',60],['Notas','i'],['Valor','v'],['Alíquota usada','p'],['Faltou reter','v'],['Confirme','t',80]],a.serv.map(v=>[subT(v.c),v.nome,v.n,v.base,aqServ[v.c]??sugerida(v.c)[0],v.falta,sugerida(v.c)[1]])),
+   aba('Critérios',[['Como este relatório foi feito','t',120]],[...CRITIR,'Notas: '+$('iF').textContent,$('iN').textContent].map(x=>[x]))
+  ],'relatorio_irrf.xlsx')}
 
 /* ---------- dados fictícios ---------- */
 function demo(){
@@ -1195,7 +1289,7 @@ $('fPer').onchange=()=>{const p=$('fPer').value;if(p==='livre'){const o=[...$('f
 $('fFrom').onchange=$('fTo').onchange=e=>{const a=$('fFrom'),b=$('fTo');if(a.value&&b.value&&a.value>b.value)(e.target===a?b:a).value=e.target.value;draw()};
 let tm=0;$('fText').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){delete pickF[b.dataset.k];draw()}};
-$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rel){abrirObras();return}const g=b.dataset.go;
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rel){b.dataset.rel==='irrf'?abrirIR():abrirObras();return}const g=b.dataset.go;
   if(g){$('fSit').value='ativa';delete pickF.ret;delete pickF.semiss;$('fView').value=g==='semiss'?'emitidas':'aqui';
     if(g==='semiss')pickF.semiss={id:'1',name:''};else{const n=g==='fora'?'Não retido':'Tomador';pickF.ret={id:n,name:n}}draw();$('tT').scrollIntoView({block:'center'})}
   else if(b.dataset.k){pickF[b.dataset.k]={id:b.dataset.id,name:b.dataset.n};draw();$('chips').scrollIntoView({block:'center'})}};
@@ -1214,6 +1308,14 @@ $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
   else if(b.dataset.s){const k=b.dataset.s;sort={k,d:sort.k===k?-sort.d:isNum(k)||F[k][1]==='d'?-1:1};page=0;table()}};
 $('prev').onclick=()=>{page--;rows()};$('next').onclick=()=>{page++;rows()};
 $('close').onclick=()=>$('dlg').close();
+/* relatório de IRRF */
+$('iC').innerHTML=CRITIR.map(x=>`<p>${x}</p>`).join('');for(const i of['iQ','iP'])$(i).onchange=relIR;
+$('iZ').onclick=()=>$('irr').close();$('iI').onclick=()=>print();
+$('iT1').onclick=e=>{const b=e.target.closest('button');if(b){$('iP').value=b.dataset.e;relIR()}};
+$('iT2').onclick=e=>{const b=e.target.closest('button');if(b)detail(ir.dif[b.dataset.i].r)};
+$('iT2').onchange=e=>{const r=ir.dif[e.target.dataset.n].r;aqNota.set(r,+e.target.value);relIR();draw()};
+$('iT3').onchange=e=>{const c=e.target.dataset.s,v=+e.target.value;if(v===sugerida(c)[0])delete aqServ[c];else aqServ[c]=v;try{localStorage.setItem('painel_irrf',JSON.stringify(aqServ))}catch{}relIR();draw()};
+$('iX').onclick=async()=>{const b=$('iX'),n='Baixar Excel';b.disabled=true;b.textContent='Montando...';await new Promise(r=>setTimeout(r,30));try{await xlsxIR();b.textContent=n}catch{b.textContent='Não deu certo. Tente de novo'}finally{b.disabled=false}};
 /* relatório de obras */
 $('oS').innerHTML='<option value="">Todos</option>'+Object.entries(G7).map(([k,g])=>`<option value="${k}">${g[0]} ${g[1]}</option>`).join('');
 $('oE').innerHTML=Object.entries(NO_ESCOPO).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('');$('oC').innerHTML=CRIT.map(x=>`<p>${x}</p>`).join('');
@@ -1313,12 +1415,12 @@ const abas=(barra,alvo,aoTrocar)=>{const bs=[...barra.children],ir=(k,f)=>{alvo.
   barra.addEventListener('click',e=>{const b=e.target.closest('button');if(b){ir(b.dataset.ab);aoTrocar?.()}});
   barra.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const i=bs.indexOf(document.activeElement);ir(bs[(i+d+bs.length)%bs.length].dataset.ab,1);aoTrocar?.()}});
   ir(alvo.dataset.ver);return ir};
-const topo=()=>scrollTo(0,0),ver=abas(q('abas'),corpo,topo),verO=abas(q('oAbas'),q('oV'));
+const topo=()=>scrollTo(0,0),ver=abas(q('abas'),corpo,topo),verO=abas(q('oAbas'),q('oV')),verI=abas(q('iAbas'),q('iV'));
 /* "Ver notas" leva à lista; na captura, para a aba já estar aberta quando o painel rolar até ela */
-document.addEventListener('click',e=>{const a=e.target.closest?.('[data-go]');if(a)ver('notas');if(e.target.closest?.('[data-rel]'))verO('prest');if(e.target.closest?.('#oT1 button,#oT3 button'))verO('notas')},true);
+document.addEventListener('click',e=>{const a=e.target.closest?.('[data-go]');if(a)ver('notas');if(e.target.closest?.('[data-rel]')){verO('prest');verI('prest')}if(e.target.closest?.('#iT1 button'))verI('notas');if(e.target.closest?.('#oT1 button,#oT3 button'))verO('notas')},true);
 new MutationObserver(()=>{ver('resumo');topo()}).observe(q('file'),{childList:true});
 const n=(de,para,txt)=>new MutationObserver(()=>{const m=q(de).textContent.match(/\(([\d.]+)\)/);q(para).querySelector('[data-ab=notas]').textContent=txt+(m?` (${m[1]})`:'')}).observe(q(de),{childList:true});
-n('tT','abas','Lista de notas');n('oH2','oAbas','Notas com diferença');
+n('tT','abas','Lista de notas');n('oH2','oAbas','Notas com diferença');n('iH2','iAbas','Notas com diferença');
 }
 {
 const b=document.getElementById('verNums');b.addEventListener('click',()=>{const on=document.querySelector('.months').classList.toggle('aberta');b.setAttribute('aria-expanded',on);b.textContent=on?'Esconder números':'Ver números'});

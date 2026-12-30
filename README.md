@@ -48,6 +48,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - Filtro de período, que abre nos últimos 5 anos
 - Maiores prestadores, tomadores e serviços
 - **Relatório de obras:** compara o valor do serviço com a base de cálculo em todos os subitens do grupo 7, sem MEI, por prestador, por tomador e por nota, com o % deduzido
+- **Relatório de IRRF:** nas notas em que um órgão do município é o tomador, separa os optantes do Simples, calcula o IRRF dos demais (IN RFB 1.234/2012) e mostra quanto faltou reter
 - Download da lista filtrada em Excel ou CSV, e impressão em PDF
 - Modo claro e escuro
 
@@ -58,6 +59,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - **Nunca suba para este repositório** certificado, senha, planilha ou XML de notas. Notas têm sigilo fiscal (art. 198 do CTN) e dados pessoais (LGPD). O `.gitignore` bloqueia esses arquivos no Git, mas **não** no envio pelo site do GitHub.
 - O ISS mostrado é o **declarado** nas notas, não o que foi pago.
 - No relatório de obras, diferença não é irregularidade por si só. Confira a LC 116/2003, a lei do município e os documentos da obra.
+- No relatório de IRRF, a alíquota é sugerida pelo serviço da nota e pode ser trocada. Confira o contrato e o empenho antes de cobrar.
 - O filtro conta 5 anos corridos. O início do prazo legal pode variar; confirme com o jurídico.
 - Este projeto usa a API oficial, mas não é um programa da Receita Federal nem homologado por ela.
 
