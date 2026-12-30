@@ -277,7 +277,7 @@ h1{font-size:20px;font-weight:700;line-height:24px;letter-spacing:-.01em}
 .check button:hover::after,.check button:focus-visible::after{text-decoration:underline;text-underline-offset:3px}
 .check p.soft{margin:0!important;padding:8px var(--pad);line-height:18px;border-top:1px solid var(--line)}
 
-@media(min-width:1200px){#hD div:last-child dt::after{content:" · não se soma ao total"}}
+@media(min-width:1200px){#hD div:last-child dt::after{content:" · já incluído no total"}}
 /* com largura, a observação vai para a faixa do título, como a do ISS */
 @media(min-width:1280px){.check{position:relative}.check p.soft{position:absolute;right:0;top:0;width:auto;min-width:0;max-width:calc(100% - 270px);height:var(--strip);display:flex;align-items:center;padding-block:0;border:0;text-align:right}}
 @media(max-width:1339px){.iss .head{flex-wrap:wrap}}
@@ -297,7 +297,7 @@ h1{font-size:20px;font-weight:700;line-height:24px;letter-spacing:-.01em}
 @media(max-width:700px){
   #hV{font-size:min(34px,7.6vw)}
   #hD div{flex-basis:40%}#hD div:last-child{flex-basis:100%;border-left-color:var(--line)}
-  #hD div:last-child dt::after{content:" · não se soma ao total"}
+  #hD div:last-child dt::after{content:" · já incluído no total"}
   .check b{grid-column:1/-1;grid-row:2;justify-content:start;padding:0}
   .check button .soft{grid-column:1;grid-row:3}.check button::after{grid-row:2/4;align-self:center}
 }
@@ -772,6 +772,12 @@ details[open]>summary::after{transform:scaleY(-1)}
 }
 @media(pointer:coarse){.abas button{min-height:44px}}
 @media print{.abas,.ler>summary{display:none!important}.ler::details-content{content-visibility:visible;height:auto}#oV h3{display:block}}
+/* conferência: rótulo na esquerda da coluna, valor na direita */
+@media screen and (min-width:900px){.check b{justify-content:space-between;flex-wrap:nowrap;align-items:center}}
+/* a tabela de meses repete o gráfico: só aparece quando pedida */
+.sub button{padding:4px 0;font-size:12px;font-weight:600;color:var(--blue)}.sub button:hover{text-decoration:underline;background:none}
+@media screen{.months:not(.aberta){grid-template-columns:minmax(0,1fr)}.months:not(.aberta) .nums{display:none}.months:has(#cN tbody:empty) .sub button{display:none}}
+@media print{.sub button{display:none!important}}
 </style>
 </head>
 <body>
@@ -838,7 +844,7 @@ details[open]>summary::after{transform:scaleY(-1)}
     <div class="head"><h2 id="selT">Notas filtradas</h2><small>“Quais notas” e “Situação” valem só daqui para baixo</small></div>
     <section class="kpis" id="kpis" aria-label="Totais"></section>
     <section class="months" aria-labelledby="cT">
-      <div class="sub"><h2 id="cT"></h2><span class="soft">Clique em uma coluna para filtrar</span></div>
+      <div class="sub"><h2 id="cT"></h2><button type="button" id="verNums" aria-expanded="false">Ver números</button></div>
       <div class="plot"><svg id="chart" role="group" aria-labelledby="cT"></svg></div>
       <div class="nums" tabindex="0" role="region" aria-label="Números do gráfico"><table id="cN"></table></div>
     </section>
@@ -1005,7 +1011,7 @@ function draw(){
   /* destaque: ISS que as notas ativas declaram para o município */
   const at=base.filter(r=>r.ativa),aq=at.filter(r=>r.aqui),dn=aq.filter(r=>r.grupo==='emitidas'),fo=aq.filter(r=>r.grupo!=='emitidas');
   $('hT').textContent='ISS declarado para '+cidade;$('hV').textContent=temIncid?brl.format(sum(aq,'valor_iss')):'Sem dados';
-  $('hS').textContent='Soma das notas ativas com ISS devido ao município. É o valor declarado, não o que foi pago.';
+  $('hS').textContent='Valor declarado nas notas, não o que foi pago';
   $('hD').innerHTML=[['Notas emitidas aqui',sum(dn,'valor_iss')],['Notas de fora',sum(fo,'valor_iss')],['Retido por quem contratou',sum(aq,'iss_retido')]].map(([t,v])=>`<div><dt>${t}</dt><dd>${brl.format(v)}</dd></div>`).join('');
   const canc=scope.filter(r=>!r.ativa);
   $('kpis').innerHTML=[[int.format(view.length),'notas'],[brl.format(sum(view,'valor_servico')),'em serviços'],[brl.format(sum(view,'valor_iss')),'de ISS nas notas'],[brl.format(sum(view,'ret')),'retido no total'],[int.format(canc.length),`canceladas, somando ${brl.format(sum(canc,'valor_servico'))}`]].map(([v,t])=>`<div><b>${v}</b><span class="soft">${t}</span></div>`).join('');
@@ -1020,7 +1026,7 @@ function draw(){
   const o7=apurar(R.some(r=>r.aqui)?base.filter(r=>r.aqui):base);
   $('grid').innerHTML=bars('Prestadores por '+M,rank('prest',r=>r.prestador_nome))+bars('Tomadores por '+M,rank('tom',r=>r.tomador_nome))
    +bars('Serviços por '+M,rank('serv',r=>[r.cod_servico_nacional,r.servico].filter(Boolean).join(' · ')))
-   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${int.format(l.length)} notas · ${brl.format(sum(l,'valor_servico'))} em serviços</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<button data-rel="obras"><span>Obras e afins (grupo 7) com base menor que o valor do serviço<br><span class="soft">${nn(o7.men.length,'nota','notas')} de ${nn(o7.emp.length,'empresa','empresas')}, sem MEI</span></span><b>${brl.format(o7.total)}</b></button><p class="soft" style="margin-top:12px">Nota sem valor de ISS nem sempre é erro: é comum em MEI e em parte do Simples, que recolhem o imposto na guia do próprio regime.</p></div>`
+   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${nn(l.length,'nota','notas')}</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<button data-rel="obras"><span>Obras (grupo 7) com base menor que o valor do serviço<br><span class="soft">${nn(o7.men.length,'nota','notas')} de ${nn(o7.emp.length,'empresa','empresas')}, sem MEI</span></span><b>${brl.format(o7.total)}</b></button><p class="soft" style="margin-top:12px">Nota sem ISS nem sempre é erro: é comum em MEI e Simples</p></div>`
    +bars('Regime do prestador por '+M,rank('reg',r=>r.prestador_simples))
    +`<div class="card bars"><div class="head"><h2>Tributos retidos nas notas</h2></div>${trib.map(x=>`<button disabled><span class="n">${x.name}</span><span class="v">${brl.format(x.v)}</span><i><i style="width:${x.v/tm*100}%"></i></i></button>`).join('')}</div>`;
   table();
@@ -1313,6 +1319,9 @@ document.addEventListener('click',e=>{const a=e.target.closest?.('[data-go]');if
 new MutationObserver(()=>{ver('resumo');topo()}).observe(q('file'),{childList:true});
 const n=(de,para,txt)=>new MutationObserver(()=>{const m=q(de).textContent.match(/\(([\d.]+)\)/);q(para).querySelector('[data-ab=notas]').textContent=txt+(m?` (${m[1]})`:'')}).observe(q(de),{childList:true});
 n('tT','abas','Lista de notas');n('oH2','oAbas','Notas com diferença');
+}
+{
+const b=document.getElementById('verNums');b.addEventListener('click',()=>{const on=document.querySelector('.months').classList.toggle('aberta');b.setAttribute('aria-expanded',on);b.textContent=on?'Esconder números':'Ver números'});
 }
 </script>
 </body>
