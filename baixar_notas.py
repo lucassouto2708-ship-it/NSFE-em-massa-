@@ -180,7 +180,7 @@ COFINS_RETIDO = {"1", "3", "4", "6", "7"}
 
 # Campos com tratamento especial na planilha
 VALORES = {
-    "valor_servico", "desconto_incondicionado", "desconto_condicionado", "deducoes_bc",
+    "valor_servico", "desconto_incondicionado", "desconto_condicionado", "deducoes_bc", "beneficio_municipal",
     "base_calculo_iss", "aliquota_iss", "valor_iss", "iss_retido", "irrf_retido",
     "inss_retido", "csll_retida", "base_pis_cofins", "aliquota_pis", "valor_pis",
     "pis_retido", "aliquota_cofins", "valor_cofins", "cofins_retida", "total_retido",
@@ -199,17 +199,24 @@ def ler_nota(raiz):
         return achar(raiz, "tribFed", tag)
 
     ret_iss, ret_pc = achar(raiz, "tribMun", "tpRetISSQN"), fed("tpRetPisCofins")
+    # tpEmit: 1 = quem emitiu foi o prestador, 2 = o tomador, 3 = o intermediário.
+    # O grupo "emit" é sempre quem emitiu, então só descreve o prestador no caso 1.
+    emitente = achar(raiz, "tpEmit") or "1"
+    emit_doc, emit_nome = inscricao(raiz, "emit"), achar(raiz, "emit", "xNome")
+    prestador_emitiu, tomador_emitiu = emitente == "1", emitente == "2"
     simples, trib_iss = achar(raiz, "opSimpNac"), achar(raiz, "tribISSQN")
     return {
         "numero": achar(raiz, "nNFSe"),
         "emissao": achar(raiz, "dhEmi") or achar(raiz, "dhProc"),
         "competencia": achar(raiz, "dCompet"),
-        "prestador_doc": inscricao(raiz, "prest") or inscricao(raiz, "emit"),
-        "prestador_nome": achar(raiz, "emit", "xNome") or achar(raiz, "prest", "xNome"),
-        "prestador_im": achar(raiz, "prest", "IM") or achar(raiz, "emit", "IM"),
+        "prestador_doc": (inscricao(raiz, "prest") or (emit_doc if prestador_emitiu else "")
+                          or achar(raiz, "prest", "NIF")),
+        "prestador_nome": (emit_nome if prestador_emitiu else "") or achar(raiz, "prest", "xNome"),
+        "prestador_im": (achar(raiz, "prest", "IM")
+                         or (achar(raiz, "emit", "IM") if prestador_emitiu else "")),
         "prestador_simples": SIMPLES.get(simples, simples),
-        "tomador_doc": inscricao(raiz, "toma"),
-        "tomador_nome": achar(raiz, "toma", "xNome"),
+        "tomador_doc": inscricao(raiz, "toma") or (emit_doc if tomador_emitiu else ""),
+        "tomador_nome": achar(raiz, "toma", "xNome") or (emit_nome if tomador_emitiu else ""),
         "intermediario_doc": inscricao(raiz, "interm"),
         "intermediario_nome": achar(raiz, "interm", "xNome"),
         "cod_servico_nacional": achar(raiz, "cTribNac"),
@@ -223,7 +230,10 @@ def ler_nota(raiz):
         "valor_servico": achar(raiz, "vServPrest", "vServ"),
         "desconto_incondicionado": achar(raiz, "vDescIncond"),
         "desconto_condicionado": achar(raiz, "vDescCond"),
-        "deducoes_bc": v("vCalcAjusteBCISSQN") or v("vCalcDR"),  # leiaute novo ou antigo
+        "deducoes_bc": (v("vCalcAjusteBCISSQN") or v("vCalcDR")  # calculada: leiaute novo ou antigo
+                        or achar(raiz, "vAjusteBC", "vAjusteBCISSQN")  # informada em valor
+                        or achar(raiz, "vDedRed", "vDR")),
+        "beneficio_municipal": v("vCalcBM") or achar(raiz, "BM", "vRedBCBM"),
         "base_calculo_iss": v("vBC"),
         "aliquota_iss": v("pAliqAplic") or achar(raiz, "tribMun", "pAliq"),
         "valor_iss": v("vISSQN"),

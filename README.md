@@ -27,7 +27,7 @@ O programa pergunta o que precisa. A senha do certificado não aparece na tela e
 
 O resultado fica em `notas_baixadas/municipio_<IBGE>_producao/`:
 
-- `notas.csv`: planilha com 48 colunas
+- `notas.csv`: planilha com 49 colunas
 - `emitidas/`: XML das notas emitidas no município
 - `outras/`: XML das notas de outras cidades em que o município é parte
 - `eventos/`: cancelamentos e outros eventos
