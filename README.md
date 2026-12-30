@@ -48,7 +48,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - Filtro de período, que abre nos últimos 5 anos
 - Maiores prestadores, tomadores e serviços
 - **Relatório de obras:** compara o valor do serviço com a base de cálculo em todos os subitens do grupo 7, sem MEI, por prestador, por tomador e por nota, com o % deduzido
-- **Relatório de IRRF:** nas notas em que um órgão do município é o tomador, separa os optantes do Simples, calcula o IRRF dos demais (IN RFB 1.234/2012) e mostra quanto faltou reter
+- **Relatório de IRRF:** separa os optantes do Simples, calcula o IRRF dos demais conforme o contratante (público: IN RFB 1.234/2012; privado: RIR/2018) e mostra quanto faltou reter
 - Download da lista filtrada em Excel ou CSV, e impressão em PDF
 - Modo claro e escuro
 
