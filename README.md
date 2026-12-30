@@ -47,7 +47,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - ISS declarado para o município e pendências para o setor de tributos conferir
 - Filtro de período, que abre nos últimos 5 anos
 - Maiores prestadores, tomadores e serviços
-- **Relatório de obras:** compara o valor do serviço com a base de cálculo em todos os subitens do grupo 7, sem MEI, por empresa e por nota, com o % deduzido
+- **Relatório de obras:** compara o valor do serviço com a base de cálculo em todos os subitens do grupo 7, sem MEI, por prestador, por tomador e por nota, com o % deduzido
 - Download da lista filtrada em Excel ou CSV, e impressão em PDF
 - Modo claro e escuro
 
