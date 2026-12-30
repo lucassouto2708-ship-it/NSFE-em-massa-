@@ -47,6 +47,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 - ISS declarado para o município e pendências para o setor de tributos conferir
 - Filtro de período, que abre nos últimos 5 anos
 - Maiores prestadores, tomadores e serviços
+- **Relatório de obras:** compara o valor do serviço com a base de cálculo nos subitens 7.02, 7.04, 7.05, 7.09, 7.10 e 7.19, sem MEI, por empresa e por nota
 - Download da lista filtrada em Excel ou CSV, e impressão em PDF
 - Modo claro e escuro
 
@@ -56,6 +57,7 @@ Abra o `index.html` no Chrome ou no Edge e solte a planilha (`.csv` ou `.xlsx`).
 
 - **Nunca suba para este repositório** certificado, senha, planilha ou XML de notas. Notas têm sigilo fiscal (art. 198 do CTN) e dados pessoais (LGPD). O `.gitignore` bloqueia esses arquivos no Git, mas **não** no envio pelo site do GitHub.
 - O ISS mostrado é o **declarado** nas notas, não o que foi pago.
+- No relatório de obras, diferença não é irregularidade por si só. Confira a LC 116/2003, a lei do município e os documentos da obra.
 - O filtro conta 5 anos corridos. O início do prazo legal pode variar; confirme com o jurídico.
 - Este projeto usa a API oficial, mas não é um programa da Receita Federal nem homologado por ela.
 

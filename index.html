@@ -697,6 +697,51 @@ details[open]>summary::after{transform:scaleY(-1)}
 .consulta:has(#perNota:not(:empty))~.corpo #hT::after{content:" · últimos 5 anos";font-weight:400;font-size:14px;color:var(--soft)}
 /* o ISS do topo acompanha período, busca e etiquetas: dizer isso no título */
 .consulta:has(#chips button,#fText:not(:placeholder-shown),#perDatas:not([hidden]) option:not(:first-child):checked)~.corpo #hT::after{content:" · só as notas filtradas";font-weight:400;font-size:14px;color:var(--soft)}
+/* ---------- Relatório de obras ---------- */
+.check button[data-rel] b::before{content:"Diferença"}
+.check button[data-rel]::after{content:"Abrir relatório  ›";font-weight:700}
+.check button[data-rel] .soft{padding-right:132px}
+#obr{width:calc(100vw - 48px);max-width:1440px;height:calc(100vh - 32px);height:calc(100dvh - 32px);max-height:none;padding:0;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);box-shadow:0 8px 32px #00000040;overflow:auto;overscroll-behavior:contain;scrollbar-color:var(--rule) var(--tint);scroll-padding-top:44px}
+#obr::backdrop{background:#0f151d80}
+#obr .head{position:sticky;top:0;left:0;z-index:3;--strip:44px;gap:0;padding-right:0;border-bottom-color:var(--rule)}
+#obr .head h2{margin-right:auto;font-size:18px;line-height:24px}
+#obr .head button{margin:0;white-space:nowrap}#obr .head button:disabled{color:var(--soft)}
+#obr h3{margin:0;padding:8px var(--pad);font-size:15px;line-height:20px;background:var(--tint);border-block:1px solid var(--rule) }
+#obr h3{border-bottom-color:var(--line)}
+.faixa,.faixa p{margin:0;font-size:13px;line-height:19px;color:var(--soft)}.faixa{padding:8px var(--pad)}.faixa p{max-width:130ch}.faixa p+p{margin-top:4px}
+#oN{padding-top:0}
+.opc{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 var(--pad) 10px;font-size:13px;color:var(--soft)}
+.opc label{display:flex;align-items:center;gap:8px;max-width:100%}
+.opc select{height:30px;max-width:min(340px,70vw);padding:0 6px;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.opc option{background:var(--paper);color:var(--ink)}
+.opc select:has(option:not(:first-child):checked){border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+#oK{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;border-block:1px solid var(--rule)}
+#oK div{padding:9px var(--pad)}#oK div+div{border-left:1px solid var(--line)}
+#oK dt{font-size:13px;line-height:17px;color:var(--soft)}#oK dd{margin:0;font-size:20px;line-height:26px;font-weight:700;overflow-wrap:anywhere}#oK dd.soft{font-size:13px;line-height:17px;font-weight:400}
+#oK div:first-child{background:var(--blue-soft)}#oK div:first-child dd:not(.soft){color:var(--blue)}
+.rol{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--rule) var(--tint)}
+.rol th,.rol td{height:30px;padding:4px 7px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.rol th{font-size:12px;line-height:15px;color:var(--soft);white-space:normal;vertical-align:bottom;border-bottom-color:var(--rule)}
+.rol :is(th,td):first-child{padding-left:var(--pad)}.rol :is(th,td):last-child{padding-right:var(--pad)}
+.rol .num{text-align:right}.rol tbody tr:hover td{background:var(--tint)}
+.rol td button{display:inline;padding:0;color:var(--blue);font-weight:700;text-align:left;white-space:normal}.rol td button:hover{text-decoration:underline;text-underline-offset:3px}
+.rol td button+.soft{display:block;font-size:12px;line-height:16px}
+.rol .emp{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.vazio{margin:0;padding:12px var(--pad);color:var(--soft)}
+@media(max-width:1000px){#oK{grid-template-columns:repeat(2,minmax(0,1fr))}#oK div{border-top:1px solid var(--line)}#oK div:nth-child(odd){border-left:0}#oK div:first-child{grid-column:1/-1;border-top:0}#oK div:nth-child(even){border-left:0}#oK div:nth-child(odd):not(:first-child){border-left:1px solid var(--line)}}
+@media(max-width:700px){#obr{width:100vw;max-width:none;height:100dvh;border:0}#obr .head{flex-wrap:wrap;padding-left:0}#obr .head h2{flex:1 0 100%;padding:8px var(--pad)}#obr .head button{flex:1 1 auto;min-height:44px;padding-inline:8px;border-top:1px solid var(--line)}#obr .head button:first-of-type{border-left:0}.opc label{width:100%;justify-content:space-between}.check button[data-rel] .soft{padding-right:0}}
+@media(pointer:coarse){.opc select{height:44px;font-size:16px}.rol td{height:44px}.rol td button{min-height:36px}}
+@media print{
+  .check button[data-rel]{grid-column:1/-1!important;border-top:1px solid var(--line)!important;border-right:0!important}
+  body:has(#dlg[open]) #obr{display:none!important}
+  #obr{height:auto!important;border:0!important;font-size:11px}
+  #obr .head button,.opc{display:none!important}
+  #obr .head{border-top:1px solid var(--rule)}
+  #oK{grid-template-columns:repeat(5,minmax(0,1fr))!important}#oK div{border-top:0!important;border-left:1px solid var(--line)!important;grid-column:auto!important}#oK div:first-child{border-left:0!important}#oK dd{font-size:14px!important;line-height:19px}#oK :is(dt,dd.soft){font-size:10px!important;line-height:13px}
+  .rol{overflow:visible}.rol table{font-size:10px}.rol :is(th,td){height:auto;padding:3px 5px}.rol th{font-size:9px;line-height:11px}.rol .emp{white-space:normal;overflow:visible}
+  .rol thead{display:table-header-group}.rol tr{break-inside:avoid}#obr h3{break-after:avoid;font-size:12px}
+  .rol td button{color:var(--ink)}
+}
 </style>
 </head>
 <body>
@@ -784,6 +829,15 @@ details[open]>summary::after{transform:scaleY(-1)}
   </div>
 </main>
 </div>
+<dialog id="obr" aria-labelledby="oT">
+  <div class="head"><h2 id="oT">Relatório de obras</h2><button id="oX">Baixar Excel</button><button id="oI">Imprimir ou salvar PDF</button><button id="oZ">Fechar</button></div>
+  <p id="oF" class="faixa"></p>
+  <div class="opc"><label>Notas<select id="oE"></select></label><label>Subitem<select id="oS"></select></label><label>Empresa<select id="oP"></select></label></div>
+  <dl id="oK"></dl>
+  <div id="oC" class="faixa"></div><p id="oN" class="faixa"></p>
+  <h3>Por empresa</h3><div id="oT1" class="rol"></div>
+  <h3 id="oH2"></h3><div id="oT2" class="rol"></div>
+</dialog>
 <dialog id="dlg" aria-labelledby="dT"><div class="head"><h2 id="dT"></h2><button id="close">Fechar</button></div><dl id="dL"></dl></dialog>
 <div id="tip" hidden></div>
 
@@ -907,7 +961,7 @@ const CH={prest:['Prestador',r=>r.prestador_doc||r.prestador_nome],tom:['Tomador
 const semIss=r=>r.tributacao_iss==='Tributável'&&!r.valor_iss;
 function draw(){
   const per=$('fPer').value,c5=per==='5'?corte():'',a=per==='livre'?$('fFrom').value:'',b=per==='livre'?$('fTo').value:'',q=norm($('fText').value.trim()).split(/\s+/).filter(Boolean),pf=Object.entries(pickF);
-  const base=R.filter(r=>{const m=mon(r),d=c5&&dia(r);return(!d||d>=c5)&&(!a||m>=a)&&(!b||(m&&m<=b))&&q.every(w=>r.q.includes(w)||(/^\w{2,3}\.\w{3}[\w./-]*$/.test(w)&&r.q.includes(w.replace(/[./-]/g,''))))&&pf.every(([k,v])=>CH[k][1](r)===v.id)});
+  const base=baseF=R.filter(r=>{const m=mon(r),d=c5&&dia(r);return(!d||d>=c5)&&(!a||m>=a)&&(!b||(m&&m<=b))&&q.every(w=>r.q.includes(w)||(/^\w{2,3}\.\w{3}[\w./-]*$/.test(w)&&r.q.includes(w.replace(/[./-]/g,''))))&&pf.every(([k,v])=>CH[k][1](r)===v.id)});
   linhaPeriodo();
   const vw=$('fView').value,st=$('fSit').value;
   const inV=r=>vw==='todas'||(vw==='emitidas'?r.grupo==='emitidas':r.grupo!=='emitidas'&&(vw==='outras'||r.aqui));
@@ -928,9 +982,10 @@ function draw(){
   const M={valor_servico:'valor do serviço',valor_iss:'ISS',qtd:'quantidade'}[met()];
   const trib=[['ISS','iss_retido'],['INSS','inss_retido'],['IRRF','irrf_retido'],['CSLL','csll_retida'],['PIS','pis_retido'],['COFINS','cofins_retida']].map(([n,k])=>({name:n,v:sum(view,k)})),tm=Math.max(...trib.map(x=>x.v))||1;
   const cx=[['De fora, com ISS daqui e não retido',fo.filter(r=>r.iss_retido_por==='Não retido'),'fora'],['De fora, com ISS daqui e retido pelo tomador',fo.filter(r=>r.iss_retido_por==='Tomador'),'foraret'],['Emitidas aqui, tributáveis e sem valor de ISS',at.filter(r=>r.grupo==='emitidas'&&semIss(r)),'semiss']];
+  const o7=apurar(base.filter(r=>r.aqui));
   $('grid').innerHTML=bars('Prestadores por '+M,rank('prest',r=>r.prestador_nome))+bars('Tomadores por '+M,rank('tom',r=>r.tomador_nome))
    +bars('Serviços por '+M,rank('serv',r=>[r.cod_servico_nacional,r.servico].filter(Boolean).join(' · ')))
-   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${int.format(l.length)} notas · ${brl.format(sum(l,'valor_servico'))} em serviços</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<p class="soft" style="margin-top:12px">Nota sem valor de ISS nem sempre é erro: é comum em MEI e em parte do Simples, que recolhem o imposto na guia do próprio regime.</p></div>`
+   +`<div class="card check"><div class="head"><h2>Para o setor de tributos conferir</h2></div>${cx.map(([t,l,k])=>`<button data-go="${k}"><span>${t}<br><span class="soft">${int.format(l.length)} notas · ${brl.format(sum(l,'valor_servico'))} em serviços</span></span><b>${brl.format(sum(l,'valor_iss'))}</b></button>`).join('')}<button data-rel="obras"><span>Obras e afins (grupo 7) com base menor que o valor do serviço<br><span class="soft">${nn(o7.men.length,'nota','notas')} de ${nn(o7.emp.length,'empresa','empresas')}, sem MEI</span></span><b>${brl.format(o7.total)}</b></button><p class="soft" style="margin-top:12px">Nota sem valor de ISS nem sempre é erro: é comum em MEI e em parte do Simples, que recolhem o imposto na guia do próprio regime.</p></div>`
    +bars('Regime do prestador por '+M,rank('reg',r=>r.prestador_simples))
    +`<div class="card bars"><div class="head"><h2>Tributos retidos nas notas</h2></div>${trib.map(x=>`<button disabled><span class="n">${x.name}</span><span class="v">${brl.format(x.v)}</span><i><i style="width:${x.v/tm*100}%"></i></i></button>`).join('')}</div>`;
   table();
@@ -996,24 +1051,81 @@ const colX=i=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromChar
 const xmlT=v=>String(v).slice(0,32767).toWellFormed?.().replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')??esc(v);
 function serial(d){const m=d.match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?$/);if(!m)return null;
   const u=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)));return+m[1]>1900&&u.getUTCMonth()===m[2]-1&&u.getUTCDate()===+m[3]?(x=>m[4]?(Math.floor(x*1e9)+1)/1e9:x)(u/864e5+25569):null}
-function linhasX(rows){
-  const text=(ref,v,s)=>`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlT(v)}</t></is></c>`;
-  const L=KEYS.map((k,i)=>[k,colX(i),F[k][1]]);
-  return['<row r="1">'+L.map(([k,c])=>text(c+1,k,1)).join('')+'</row>',...rows.map((r,i)=>{const n=i+2;return`<row r="${n}">`+L.map(([k,c,t])=>{const v=r[k];if(v===null||v==='')return'';
-    if(t==='v'||t==='p')return`<c r="${c+n}" s="${t==='v'?2:3}"><v>${v}</v></c>`;
-    if(t==='d'){const d=serial(v);return d===null?text(c+n,br(v)||v,0):`<c r="${c+n}" s="${v.length>10?4:5}"><v>${d}</v></c>`}
-    return text(c+n,v,t==='c'?6:0)}).join('')+'</row>'})]}
-async function exportXLSX(){
+/* aba: {n:nome, h:títulos, t:tipos, w:larguras, r:linhas}. Tipos: v=valor p=percentual i=inteiro d=data c=código t=texto */
+function linhasX({h,t,r}){
+  const text=(ref,v,s)=>`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xmlT(v)}</t></is></c>`,num={v:2,p:3,i:0},C=h.map((_,i)=>colX(i));
+  return['<row r="1">'+h.map((k,i)=>text(C[i]+1,k,1)).join('')+'</row>',...r.map((l,y)=>{const n=y+2;return`<row r="${n}">`+l.map((v,i)=>{const ref=C[i]+n,k=t[i];if(v===null||v===undefined||v==='')return'';
+    if(k in num)return`<c r="${ref}" s="${num[k]}"><v>${v}</v></c>`;
+    if(k==='d'){const d=serial(v);return d===null?text(ref,br(v)||v,0):`<c r="${ref}" s="${v.length>10?4:5}"><v>${d}</v></c>`}
+    return text(ref,v,k==='c'?6:0)}).join('')+'</row>'})]}
+async function baixarX(abas,nome){
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',M='http://schemas.openxmlformats.org/',S=M+'spreadsheetml/2006/main',O=M+'officeDocument/2006/relationships',P=M+'package/2006/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
-  const uc=colX(KEYS.length-1),ul=view.length+1,fim=uc+ul,larg={v:16,p:12,d:17,c:21,t:32};
+  const fim=a=>[colX(a.h.length-1),a.r.length+1];
   const files=[
-   ['[Content_Types].xml',[X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`]],
+   ['[Content_Types].xml',[X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/>${abas.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${ct}worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`]],
    ['_rels/.rels',[X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`]],
-   ['xl/workbook.xml',[X+`<workbook xmlns="${S}" xmlns:r="${O}"><sheets><sheet name="Notas" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Notas!$A$1:$${uc}$${ul}</definedName></definedNames></workbook>`]],
-   ['xl/_rels/workbook.xml.rels',[X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`]],
+   ['xl/workbook.xml',[X+`<workbook xmlns="${S}" xmlns:r="${O}"><sheets>${abas.map((a,i)=>`<sheet name="${xmlT(a.n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${abas.map((a,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xmlT(a.n)}'!$A$1:$${fim(a).join('$')}</definedName>`).join('')}</definedNames></workbook>`]],
+   ['xl/_rels/workbook.xml.rels',[X+`<Relationships xmlns="${P}relationships">${abas.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${O}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${abas.length+1}" Type="${O}/styles" Target="styles.xml"/></Relationships>`]],
    ['xl/styles.xml',[X+`<styleSheet xmlns="${S}"><numFmts count="3"><numFmt numFmtId="164" formatCode="0.00&quot;%&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy\\ hh:mm"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1E4E8C"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>${[4,164,165,166,49].map(n=>`<xf numFmtId="${n}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]],
-   ['xl/worksheets/sheet1.xml',[X+`<worksheet xmlns="${S}"><dimension ref="A1:${fim}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${KEYS.map((k,i)=>`<col min="${i+1}" max="${i+1}" width="${k==='chave'?54:k==='grupo'||k==='numero'?12:larg[F[k][1]]}" customWidth="1"/>`).join('')}</cols><sheetData>`,...linhasX(view),`</sheetData><autoFilter ref="A1:${fim}"/></worksheet>`]]];
-  const a=document.createElement('a');a.href=URL.createObjectURL(await zip(files));a.download='notas_filtradas.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+   ...abas.map((a,i)=>[`xl/worksheets/sheet${i+1}.xml`,[X+`<worksheet xmlns="${S}"><dimension ref="A1:${fim(a).join('')}"/><sheetViews><sheetView workbookViewId="0"${i?'':' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${a.w.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`,...linhasX(a),`</sheetData><autoFilter ref="A1:${fim(a).join('')}"/></worksheet>`]])];
+  const l=document.createElement('a');l.href=URL.createObjectURL(await zip(files));l.download=nome;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
+const largX={v:16,p:12,i:12,d:17,c:21,t:32};
+const exportXLSX=()=>baixarX([{n:'Notas',h:KEYS,t:KEYS.map(k=>F[k][1]),w:KEYS.map(k=>k==='chave'?54:k==='grupo'||k==='numero'?12:largX[F[k][1]]),r:view.map(r=>KEYS.map(k=>r[k]))}],'notas_filtradas.xlsx');
+
+/* ---------- Relatório de obras: base de cálculo x valor do serviço no grupo 7 ---------- */
+/* subitem: [número na LC 116, nome curto, a lei nacional prevê tirar materiais da base?] */
+const G7={'0702':['7.02','Obras de construção',1],'0704':['7.04','Demolição',0],'0705':['7.05','Reparação e reforma',1],'0709':['7.09','Lixo e resíduos',0],'0710':['7.10','Limpeza e conservação',0],'0719':['7.19','Fiscalização de obras',0]};
+/* o Excel pode comer o zero da frente: 70201 vale 070201 */
+const g7=r=>{let c=r.cod_servico_nacional.replace(/\D/g,'');if(c.length===5)c='0'+c;return c.length===6&&G7[c.slice(0,4)]?c.slice(0,4):''};
+const ehMEI=r=>r.prestador_simples.trim().toUpperCase()==='MEI', cent=v=>Math.round((v||0)*100);
+const NO_ESCOPO={aqui:['Com ISS devido aqui',r=>r.aqui],emitidas:['Emitidas no município',r=>r.grupo==='emitidas'],todas:['Todas',()=>true]};
+function apurar(lista){
+  const g=lista.filter(r=>r.ativa&&g7(r)),n=g.filter(r=>!ehMEI(r)),falta=r=>r.valor_servico===null||r.base_calculo_iss===null,comp=n.filter(r=>!falta(r));
+  const todas=comp.map(r=>{const d=cent(r.valor_servico)-cent(r.base_calculo_iss),de=cent(r.desconto_incondicionado),dd=cent(r.deducoes_bc);
+    return{r,s:g7(r),d:d/100,desc:de/100,ded:dd/100,resto:(d-de-dd)/100,iss:r.aliquota_iss===null?null:Math.round(d*r.aliquota_iss/100)/100}});
+  /* 1 centavo é arredondamento */
+  const dif=todas.filter(x=>Math.abs(cent(x.d))>1).sort((a,b)=>b.d-a.d),men=dif.filter(x=>x.d>0),soma=(l,k)=>l.reduce((a,x)=>a+cent(x[k]),0)/100;
+  const m=new Map;for(const x of todas){const k=x.r.prestador_doc||x.r.prestador_nome;if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
+  const emp=[...m].map(([id,l])=>{const c=l.filter(x=>x.d>0&&cent(x.d)>1),sv=c.reduce((a,x)=>a+cent(x.r.valor_servico),0)/100,d=soma(c,'d');
+    return{id,nome:l[0].r.prestador_nome||id||'Não informado',doc:l[0].r.prestador_doc,reg:l[0].r.prestador_simples,subs:[...new Set(c.map(x=>G7[x.s][0]))].sort().join(', '),n:l.length,c:c.length,sv,base:(cent(sv)-cent(d))/100,d,pct:sv?d/sv*100:0,iss:soma(c,'iss'),fora:soma(c.filter(x=>!G7[x.s][2]),'d'),resto:soma(c,'resto')}}).filter(e=>e.c).sort((a,b)=>b.d-a.d);
+  return{mei:g.length-n.length,sem:n.filter(falta),comp,dif,men,mai:dif.length-men.length,emp,total:soma(men,'d'),iss:soma(men,'iss'),semAliq:men.filter(x=>x.iss===null).length,fora:soma(men.filter(x=>!G7[x.s][2]),'d')}}
+let baseF=[],ob=null;
+const filtrosTxt=()=>{const p=$('fPer').value,n=i=>$(i).selectedOptions[0]?.text,q=$('fText').value.trim();
+  return['Período: '+(p==='5'?'últimos 5 anos':p==='tudo'?'todo':`${$('fFrom').value?'de '+n('fFrom'):'desde o início'} ${$('fTo').value?'até '+n('fTo'):'até o fim'}`)+` (por ${n('fDate').toLowerCase()})`,q&&`Busca: ${q}`,...Object.entries(pickF).map(([k,v])=>CH[k][0]+(k==='semiss'?'':': '+v.name))].filter(Boolean)};
+const nn=(n,a,b)=>`${int.format(n)} ${n===1?a:b}`;
+function relObras(){
+  const esc1=$('oE').value,sb=$('oS').value,em=$('oP').value;
+  let l=baseF.filter(r=>NO_ESCOPO[esc1][1](r)&&(!sb||g7(r)===sb));
+  const op=apurar(l).emp;$('oP').innerHTML='<option value="">Todas</option>'+op.map(e=>`<option value="${esc(e.id)}">${esc(e.nome)}</option>`).join('');$('oP').value=op.some(e=>e.id===em)?em:'';
+  const alvo=$('oP').value;if(alvo)l=l.filter(r=>(r.prestador_doc||r.prestador_nome)===alvo);
+  const a=ob=apurar(l);a.quem=alvo?op.find(e=>e.id===alvo).nome:'';
+  $('oF').textContent=[cidade,NO_ESCOPO[esc1][0],...filtrosTxt()].join(' · ');
+  const cel=(t,v,x='')=>`<div><dt>${t}</dt><dd>${v}</dd><dd class="soft">${x}</dd></div>`;
+  $('oK').innerHTML=cel('Tirado da base de cálculo',brl.format(a.total),`em ${nn(a.men.length,'nota','notas')} de ${nn(a.emp.length,'empresa','empresas')}`)
+   +cel('ISS sobre essa diferença',brl.format(a.iss),a.semAliq?`estimativa; ${nn(a.semAliq,'nota sem alíquota ficou','notas sem alíquota ficaram')} de fora`:'estimativa, pela alíquota de cada nota')
+   +cel('Em subitens sem previsão na LC 116',brl.format(a.fora),'7.04, 7.09, 7.10 e 7.19')
+   +cel('Notas comparadas',int.format(a.comp.length),`${nn(a.comp.length-a.dif.length,'com base igual','com base igual')} ao valor do serviço`)
+   +cel('Sem base informada',int.format(a.sem.length),'não dá para comparar; ver no Excel');
+  $('oN').textContent=`${nn(a.mei,'nota de MEI ficou','notas de MEI ficaram')} de fora.`+(a.mai?` ${nn(a.mai,'nota tem','notas têm')} base maior que o valor do serviço: aparecem na lista, mas não entram na soma.`:'');
+  const vazio='<p class="vazio">'+(R.some(r=>r.base_calculo_iss!==null)?'Nenhuma nota destes subitens tem base de cálculo diferente do valor do serviço, com estes filtros.':'Esta planilha não tem a coluna da base de cálculo. Rode python baixar_notas.py --planilha com o script novo.')+'</p>';
+  const td=(v,c='num')=>`<td class="${c}">${v}</td>`,z=v=>v?brl.format(v):'';
+  $('oT1').innerHTML=!a.emp.length?vazio:`<table><thead><tr><th>Empresa</th><th>Subitens</th><th class="num">Notas com diferença</th><th class="num">Valor do serviço</th><th class="num">Base de cálculo</th><th class="num">Diferença</th><th class="num">% tirado</th><th class="num">ISS sobre a diferença</th></tr></thead><tbody>${a.emp.map(e=>`<tr><td><button data-e="${esc(e.id)}" title="Ver só esta empresa">${esc(e.nome)}</button><span class="soft">${esc(doc(e.doc))}${e.reg?' · '+esc(e.reg):''}</span></td>${td(esc(e.subs),'')}${td(`${int.format(e.c)} de ${int.format(e.n)}`)}${td(brl.format(e.sv))}${td(brl.format(e.base))}${td('<b>'+brl.format(e.d)+'</b>')}${td(dec.format(e.pct)+'%')}${td(brl.format(e.iss))}</tr>`).join('')}</tbody></table>`;
+  $('oH2').textContent=`Notas com diferença (${int.format(a.dif.length)})`;
+  $('oT2').innerHTML=!a.dif.length?'':`<table><thead><tr><th>Nota</th><th>Data</th><th>Empresa</th><th>Subitem</th><th class="num">Valor do serviço</th><th class="num">Base de cálculo</th><th class="num">Diferença</th><th class="num">Desconto</th><th class="num">Dedução declarada</th><th class="num">Sem explicação na nota</th><th class="num">Alíquota</th><th class="num">ISS sobre a diferença</th></tr></thead><tbody>${a.dif.map((x,i)=>{const r=x.r,g=G7[x.s];return`<tr><td><button data-i="${i}" title="Abrir a nota">${esc(r.numero||'Abrir')}</button></td>${td(br((r[$('fDate').value]||r.emissao).slice(0,10)),'')}${td(esc(r.prestador_nome),'emp')}<td title="${g[1]}">${g[0]}${g[2]?'':' *'}</td>${td(brl.format(r.valor_servico))}${td(brl.format(r.base_calculo_iss))}${td('<b>'+brl.format(x.d)+'</b>')}${td(z(x.desc))}${td(z(x.ded))}${td(z(x.resto))}${td(r.aliquota_iss===null?'':dec.format(r.aliquota_iss)+'%')}${td(x.iss===null?'':brl.format(x.iss))}</tr>`}).join('')}</tbody></table>`;
+  $('oX').disabled=!a.comp.length&&!a.sem.length}
+function abrirObras(){$('oE').value=R.some(r=>r.aqui)?'aqui':'todas';$('oS').value='';$('oP').innerHTML='';relObras();$('obr').showModal();$('obr').scrollTop=0;
+  /* com o relatório aberto, a folha sai deitada */
+  const f=document.createElement('style');f.textContent='@page{size:A4 landscape;margin:10mm}';document.head.append(f);$('obr').addEventListener('close',()=>f.remove(),{once:true})}
+const CRIT=['Compara o valor do serviço com a base de cálculo do ISS nas notas ativas dos subitens 7.02, 7.04, 7.05, 7.09, 7.10 e 7.19 da LC 116/2003. MEI não entra.','Diferença não é irregularidade por si só. A LC 116 (art. 7º, § 2º, I) deixa fora da base os materiais fornecidos pelo prestador nos subitens 7.02 e 7.05. Para os outros, marcados com *, ela não traz essa previsão. Confira a lei do município e os documentos da obra.'];
+function xlsxObras(){
+  const a=ob,simnao=x=>G7[x][2]?'Materiais (art. 7º, § 2º, I)':'Não prevista',aba=(n,c,r)=>({n,h:c.map(x=>x[0]),t:c.map(x=>x[1]),w:c.map(x=>x[2]||Math.max(largX[x[1]],Math.min(30,x[0].length+4))),r});
+  const id=[['Número','c',12],['Emissão','d'],['Competência','d'],['CNPJ/CPF','c'],['Empresa','t',40],['Regime','t',14],['Subitem','c',10],['Cód. serviço nacional','c'],['Serviço','t',50],['Descrição','t',50],['Município do ISS','t',24],['Valor do serviço','v']],idv=(r,s)=>[r.numero,r.emissao,r.competencia,r.prestador_doc,r.prestador_nome,r.prestador_simples,G7[s][0],r.cod_servico_nacional,r.servico,r.descricao,r.municipio_incidencia,r.valor_servico];
+  return baixarX([
+   aba('Empresas',[['CNPJ/CPF','c'],['Empresa','t',40],['Regime','t',14],['Subitens com diferença','t',22],['Notas comparadas','i'],['Notas com diferença','i'],['Valor do serviço (notas com diferença)','v'],['Base de cálculo','v'],['Diferença','v'],['% tirado da base','p'],['Sem explicação na nota','v'],['Em subitens sem previsão na LC 116','v'],['ISS sobre a diferença (estimativa)','v']],a.emp.map(e=>[e.doc,e.nome,e.reg,e.subs,e.n,e.c,e.sv,e.base,e.d,Math.round(e.pct*100)/100,e.resto,e.fora,e.iss])),
+   aba('Notas com diferença',[...id,['Base de cálculo','v'],['Diferença','v'],['% da diferença','p'],['Desconto incondicionado','v'],['Dedução declarada','v'],['Sem explicação na nota','v'],['Alíquota ISS','p'],['ISS na nota','v'],['ISS sobre a diferença (estimativa)','v'],['ISS retido por','t',16],['Dedução na LC 116','t',28],['Chave de acesso','c',54]],a.dif.map(x=>[...idv(x.r,x.s),x.r.base_calculo_iss,x.d,x.r.valor_servico?Math.round(x.d/x.r.valor_servico*10000)/100:null,x.desc,x.ded,x.resto,x.r.aliquota_iss,x.r.valor_iss,x.iss,x.r.iss_retido_por,simnao(x.s),x.r.chave])),
+   aba('Sem base informada',[...id,['Tributação do ISS','t',18],['ISS na nota','v'],['Chave de acesso','c',54]],a.sem.map(r=>[...idv(r,g7(r)),r.tributacao_iss,r.valor_iss,r.chave])),
+   aba('Critérios',[['Como este relatório foi feito','t',120]],[...CRIT,'Notas: '+$('oF').textContent,...(a.quem?['Empresa: '+a.quem]:[]),$('oN').textContent,'Sem explicação na nota = diferença menos o desconto incondicionado e a dedução declarados. Pode ser benefício municipal ou erro de preenchimento.','ISS sobre a diferença = diferença x alíquota da nota. É uma estimativa, não um valor devido.'].map(x=>[x]))
+  ],'relatorio_obras.xlsx')}
 
 /* ---------- dados fictícios ---------- */
 function demo(){
@@ -1036,7 +1148,7 @@ $('fPer').onchange=()=>{const p=$('fPer').value;if(p==='livre'){const o=[...$('f
 $('fFrom').onchange=$('fTo').onchange=e=>{const a=$('fFrom'),b=$('fTo');if(a.value&&b.value&&a.value>b.value)(e.target===a?b:a).value=e.target.value;draw()};
 let tm=0;$('fText').oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,200)};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){delete pickF[b.dataset.k];draw()}};
-$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.go;
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rel){abrirObras();return}const g=b.dataset.go;
   if(g){$('fSit').value='ativa';delete pickF.ret;delete pickF.semiss;$('fView').value=g==='semiss'?'emitidas':'aqui';
     if(g==='semiss')pickF.semiss={id:'1',name:''};else{const n=g==='fora'?'Não retido':'Tomador';pickF.ret={id:n,name:n}}draw();$('tT').scrollIntoView({block:'center'})}
   else if(b.dataset.k){pickF[b.dataset.k]={id:b.dataset.id,name:b.dataset.n};draw();$('chips').scrollIntoView({block:'center'})}};
@@ -1054,7 +1166,16 @@ addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});
 $('tab').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)detail(view[b.dataset.r]);
   else if(b.dataset.s){const k=b.dataset.s;sort={k,d:sort.k===k?-sort.d:isNum(k)||F[k][1]==='d'?-1:1};page=0;table()}};
 $('prev').onclick=()=>{page--;rows()};$('next').onclick=()=>{page++;rows()};
-$('close').onclick=()=>$('dlg').close();$('export').onclick=()=>{exportCSV();$('baixar').open=false};
+$('close').onclick=()=>$('dlg').close();
+/* relatório de obras */
+$('oS').innerHTML='<option value="">Todos</option>'+Object.entries(G7).map(([k,g])=>`<option value="${k}">${g[0]} ${g[1]}</option>`).join('');
+$('oE').innerHTML=Object.entries(NO_ESCOPO).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('');$('oC').innerHTML=CRIT.map(x=>`<p>${x}</p>`).join('');
+for(const i of['oE','oS','oP'])$(i).onchange=relObras;
+$('oZ').onclick=()=>$('obr').close();$('oI').onclick=()=>print();
+$('oT1').onclick=e=>{const b=e.target.closest('button');if(b){$('oP').value=b.dataset.e;relObras();$('oH2').scrollIntoView({block:'start'})}};
+$('oT2').onclick=e=>{const b=e.target.closest('button');if(b)detail(ob.dif[b.dataset.i].r)};
+$('oX').onclick=async()=>{const b=$('oX'),n=b.textContent;b.disabled=true;b.textContent='Montando...';await new Promise(r=>setTimeout(r,30));try{await xlsxObras();b.textContent=n}catch{b.textContent='Não deu certo. Tente de novo'}finally{b.disabled=false}};
+$('export').onclick=()=>{exportCSV();$('baixar').open=false};
 $('exportX').onclick=async()=>{const b=$('exportX'),n=b.querySelector('b'),e=$('xErro');b.disabled=true;e.hidden=true;n.textContent='Montando o Excel...';await new Promise(r=>setTimeout(r,30));
   try{await exportXLSX();$('baixar').open=false}catch{e.hidden=false;e.textContent='Não consegui montar o arquivo do Excel. Baixe em CSV ou filtre menos notas.'}finally{b.disabled=false;n.textContent='Excel (.xlsx)'}};
 $('cols').innerHTML=KEYS.map(k=>`<label><input type="checkbox" value="${k}" ${cols.includes(k)?'checked':''}>${F[k][0]}</label>`).join('');
