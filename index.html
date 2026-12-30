@@ -1227,9 +1227,9 @@ function apurarIR(lista){
     if(dev>0&&dev<1000){disp=true;dev=0}
     let d=dev-ret;if(Math.abs(d)<=1||(disp&&ret>0))d=0;
     l.push({r,sn,base:base/100,aq,dev:dev/100,ret:ret/100,d:d/100,disp,c:cod4(r)})}
-  const soma=(x,k)=>x.reduce((a,y)=>a+cent(y[k]),0)/100,nao=l.filter(x=>!x.sn),falta=nao.filter(x=>x.d>0),mais=l.filter(x=>x.d<0),dif=[...falta,...mais].sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
-  const m=new Map;for(const x of l){const k=PR(x.r);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
-  const emp=[...m].map(([id,x])=>({id,nome:x[0].r.prestador_nome||id,doc:x[0].r.prestador_doc,reg:[...new Set(x.map(y=>y.r.prestador_simples))].join(', '),n:x.length,base:soma(x,'base'),dev:soma(x,'dev'),ret:soma(x,'ret'),falta:soma(x.filter(y=>y.d>0),'d'),mais:-soma(x.filter(y=>y.d<0),'d')})).sort((a,b)=>b.falta-a.falta||b.mais-a.mais||b.base-a.base);
+  const soma=(x,k)=>x.reduce((a,y)=>a+cent(y[k]),0)/100,nao=l.filter(x=>!x.sn),falta=nao.filter(x=>x.d>0),mais=l.filter(x=>x.d<0),dif=[...falta,...mais].sort((a,b)=>a.sn-b.sn||Math.abs(b.d)-Math.abs(a.d));
+  const m=new Map;for(const x of l){const k=PR(x.r)+(x.sn?'|s':'|n');if(!m.has(k))m.set(k,[]);m.get(k).push(x)}
+  const emp=[...m.values()].map(x=>({id:PR(x[0].r),sn:x[0].sn,nome:x[0].r.prestador_nome||PR(x[0].r),doc:x[0].r.prestador_doc,reg:[...new Set(x.map(y=>y.r.prestador_simples))].join(', '),n:x.length,base:soma(x,'base'),dev:soma(x,'dev'),ret:soma(x,'ret'),falta:soma(x.filter(y=>y.d>0),'d'),mais:-soma(x.filter(y=>y.d<0),'d')})).sort((a,b)=>a.sn-b.sn||b.falta-a.falta||b.mais-a.mais||b.base-a.base);
   const sv=new Map;for(const x of nao){if(!sv.has(x.c))sv.set(x.c,[]);sv.get(x.c).push(x)}
   const serv=[...sv].map(([c,x])=>({c,nome:x[0].r.servico,n:x.length,base:soma(x,'base'),falta:soma(x.filter(y=>y.d>0),'d')})).sort((a,b)=>b.base-a.base);
   return{l,nao,sn:l.length-nao.length,falta,mais,dif,emp,serv,fora,sem,tFalta:soma(falta,'d'),tMais:-soma(mais,'d'),tDev:soma(nao,'dev'),tRet:soma(l,'ret'),disp:nao.filter(x=>x.disp).length,velhas:falta.filter(x=>{const d=x.r.competencia||x.r.emissao;return d&&d.slice(0,10)<DESDE})}}
@@ -1241,7 +1241,7 @@ function relIR(){
   const vo=$('iQ').value,vp=$('iP').value,org=baseF.filter(ehOrgao),nomes=new Map;for(const r of org)if(!nomes.has(TM(r)))nomes.set(TM(r),r.tomador_nome);
   $('iQ').innerHTML=`<option value="">Todos os órgãos do município (${nomes.size})</option>`+[...nomes].map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');$('iQ').value=nomes.has(vo)?vo:'';
   let l=$('iQ').value?org.filter(r=>TM(r)===vo):org;
-  const op=apurarIR(l).emp;$('iP').innerHTML='<option value="">Todos</option>'+op.map(e=>`<option value="${esc(e.id)}">${esc(e.nome+(e.doc?' · '+doc(e.doc):''))}</option>`).join('');$('iP').value=op.some(e=>e.id===vp)?vp:'';
+  const op=[...new Map(apurarIR(l).emp.map(e=>[e.id,e])).values()];$('iP').innerHTML='<option value="">Todos</option>'+op.map(e=>`<option value="${esc(e.id)}">${esc(e.nome+(e.doc?' · '+doc(e.doc):''))}</option>`).join('');$('iP').value=op.some(e=>e.id===vp)?vp:'';
   if($('iP').value)l=l.filter(r=>PR(r)===vp);
   const a=ir=apurarIR(l),vazioT=x=>`<p class="vazio">${x}</p>`,td=(v,c='num')=>`<td class="${c}">${v}</td>`,z=v=>v?brl.format(v):'';
   $('iF').textContent=[cidade,$('iQ').value?'Contratante: '+nomes.get(vo):'Todos os órgãos do município',$('iP').value&&'Prestador: '+$('iP').selectedOptions[0].text,...filtrosTxt()].filter(Boolean).join(' · ');
@@ -1262,7 +1262,7 @@ function xlsxIR(){
   const id=[['Número','c',14],['Emissão','d'],['Competência','d'],['CNPJ/CPF do prestador','c'],['Prestador','t',40],['Regime na nota','t',16],['CNPJ do contratante','c'],['Contratante','t',40],['Subitem','c',10],['Serviço','t',50],['Descrição','t',50],['Valor do serviço','v']],idv=r=>[r.numero,r.emissao,r.competencia,r.prestador_doc,r.prestador_nome,r.prestador_simples,r.tomador_doc,r.tomador_nome,subT(cod4(r)),r.servico,r.descricao,r.valor_servico];
   return baixarX([
    aba('Prestadores',[['CNPJ/CPF','c'],['Prestador','t',40],['Regime na nota','t',16],['Notas','i'],['Valor das notas','v'],['IRRF devido','v'],['Já retido','v'],['Faltou reter','v'],['Retido a mais','v']],a.emp.map(e=>[e.doc,e.nome,e.reg,e.n,e.base,e.dev,e.ret,e.falta,e.mais])),
-   aba('Notas',[...id,['Base (valor menos desconto)','v'],['Alíquota','p'],['IRRF devido','v'],['IRRF retido na nota','v'],['Faltou reter','v'],['Retido a mais','v'],['Situação','t',30],['Chave de acesso','c',54]],a.l.map(x=>[...idv(x.r),x.base,x.aq,x.dev,x.ret,Math.max(0,x.d),Math.max(0,-x.d),x.d>0?'Faltou reter':x.d<0?'Retido a mais':x.sn?'Optante do Simples':x.disp?'Dispensada (abaixo de R$ 10)':'Certa',x.r.chave])),
+   aba('Notas',[...id,['Base (valor menos desconto)','v'],['Alíquota','p'],['IRRF devido','v'],['IRRF retido na nota','v'],['Faltou reter','v'],['Retido a mais','v'],['Situação','t',30],['Chave de acesso','c',54]],[...a.l].sort((x,y)=>x.sn-y.sn||y.d-x.d).map(x=>[...idv(x.r),x.base,x.aq,x.dev,x.ret,Math.max(0,x.d),Math.max(0,-x.d),x.d>0?'Faltou reter':x.d<0?'Retido a mais':x.sn?'Optante do Simples':x.disp?'Dispensada (abaixo de R$ 10)':'Certa',x.r.chave])),
    aba('Fora da conta',[...id,['Motivo','t',36],['IRRF retido na nota','v'],['Chave de acesso','c',54]],[...a.fora,...a.sem.map(r=>[r,'Nota sem o regime do prestador'])].map(([r,m])=>[...idv(r),m,r.irrf_retido,r.chave])),
    aba('Alíquotas',[['Subitem','c',10],['Serviço','t',60],['Notas','i'],['Valor','v'],['Alíquota usada','p'],['Faltou reter','v'],['Confirme','t',80]],a.serv.map(v=>[subT(v.c),v.nome,v.n,v.base,aqServ[v.c]??sugerida(v.c)[0],v.falta,sugerida(v.c)[1]])),
    aba('Critérios',[['Como este relatório foi feito','t',120]],[...CRITIR,'Notas: '+$('iF').textContent,$('iN').textContent].map(x=>[x]))
